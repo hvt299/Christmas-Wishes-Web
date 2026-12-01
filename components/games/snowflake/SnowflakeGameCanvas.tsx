@@ -39,6 +39,8 @@ const CATCH_RADIUS = 55
 
 export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: Props) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
+    const onFinishRef = useRef(onFinish)
+    onFinishRef.current = onFinish
     const stateRef = useRef({
         basketX: 0.5,
         items: [] as FallingItem[],
@@ -413,12 +415,12 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
             s.finished = true
             cancelAnimationFrame(s.animFrame)
             soundEffects.playWinFanfare()
-            onFinish(s.catchLog, Math.max(0, s.score))
+            onFinishRef.current(s.catchLog, Math.max(0, s.score))
             return
         }
 
         s.animFrame = requestAnimationFrame(draw)
-    }, [duration, onFinish, prefersReduced])
+    }, [duration, prefersReduced])
 
     useEffect(() => {
         const canvas = canvasRef.current

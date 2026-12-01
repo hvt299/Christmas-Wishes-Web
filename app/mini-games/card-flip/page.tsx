@@ -57,7 +57,7 @@ export default function CardFlipPage() {
   const [showResultModal, setShowResultModal] = useState(false)
 
   const { snowflakes, setSnowflakes, addTransaction, incrementQuota, setGameQuotas } = useGameStore()
-  const { countdownToMidnight, vnNow } = useGameClock()
+  const { countdownToMidnight, vnNow, vnDayKey } = useGameClock()
   const dailyQuota = getCardFlipDailyQuota(vnNow)
   const currentMilestone = getCardFlipMilestone(vnNow)
   const gameSectionRef = useRef<HTMLElement | null>(null)
@@ -88,10 +88,10 @@ export default function CardFlipPage() {
       }
     }
     init()
-  }, [setGameQuotas])
+  }, [vnDayKey, setGameQuotas])
 
   const handleStartGame = async () => {
-    if (!DEBUG_TEST_MODE && quotaUsed >= 3) return
+    if (!DEBUG_TEST_MODE && quotaUsed >= dailyQuota) return
     setError('')
     setIsStarting(true)
     setShowResultModal(false)
@@ -541,7 +541,7 @@ export default function CardFlipPage() {
           score={result.finalScore}
           newBalance={result.newBalance}
           isRecord={result.isPerfect}
-          recordLabel="✨ XUẤT SẮC! Hoàn thành không dính bẫy (+6 thưởng)"
+          recordLabel={`✨ XUẤT SẮC! Hoàn thành không dính bẫy (+${currentMilestone?.perfectBonus ?? 6} thưởng)`}
           extra={
             <div className="rounded-xl border border-white/10 bg-black/25 p-3 text-center text-xs space-y-1">
               <p className="text-white/70">
@@ -557,7 +557,7 @@ export default function CardFlipPage() {
             setResult(null)
           }}
           onPlayAgain={canPlay ? handleStartGame : undefined}
-          playAgainLabel={`Lật tiếp lượt mới (${quotaUsed}/3)`}
+          playAgainLabel={`Lật tiếp lượt mới (${quotaUsed}/${dailyQuota})`}
         />
       )}
 
