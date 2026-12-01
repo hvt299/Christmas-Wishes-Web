@@ -258,22 +258,22 @@ export interface LuckyWheelSlot {
 }
 
 export const LUCKY_WHEEL_FREE: LuckyWheelSlot[] = [
-  { value: 0,   label: 'Chúc bạn may mắn lần sau', weight: 0.35 },
-  { value: 2,   label: '+2 ❄️',  weight: 0.24 },
-  { value: 5,   label: '+5 ❄️',  weight: 0.18 },
-  { value: 10,  label: '+10 ❄️', weight: 0.13 },
-  { value: 20,  label: '+20 ❄️', weight: 0.07 },
-  { value: 50,  label: '+50 ❄️', weight: 0.024 },
-  { value: 100, label: '+100 ❄️', weight: 0.006 },
+  { value: 0,   label: 'Chúc bạn may mắn lần sau', weight: 0.15 },
+  { value: 2,   label: '+2 ❄️',  weight: 0.32 },
+  { value: 5,   label: '+5 ❄️',  weight: 0.24 },
+  { value: 10,  label: '+10 ❄️', weight: 0.16 },
+  { value: 20,  label: '+20 ❄️', weight: 0.09 },
+  { value: 50,  label: '+50 ❄️', weight: 0.032 },
+  { value: 100, label: '+100 ❄️', weight: 0.008 },
 ]
 
 export const LUCKY_WHEEL_VIP_FEE = 40
 
 export const LUCKY_WHEEL_VIP: LuckyWheelSlot[] = [
-  { value: 0,   label: 'Chúc bạn may mắn lần sau', weight: 0.38 },
-  { value: 10,  label: '+10 ❄️',  weight: 0.26 },
-  { value: 30,  label: '+30 ❄️',  weight: 0.18 },
-  { value: 60,  label: '+60 ❄️',  weight: 0.10 },
+  { value: 0,   label: 'Chúc bạn may mắn lần sau', weight: 0.16 },
+  { value: 10,  label: '+10 ❄️',  weight: 0.38 },
+  { value: 30,  label: '+30 ❄️',  weight: 0.26 },
+  { value: 60,  label: '+60 ❄️',  weight: 0.12 },
   { value: 120, label: '+120 ❄️', weight: 0.055 },
   { value: 250, label: '+250 ❄️', weight: 0.02 },
   { value: 500, label: '+500 ❄️', weight: 0.005 },
