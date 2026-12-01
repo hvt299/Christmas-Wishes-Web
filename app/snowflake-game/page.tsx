@@ -1,7 +1,7 @@
 'use client'
 
 // app/snowflake-game/page.tsx — Săn Bông Tuyết (Bám sát bố cục & thiết kế my-trees)
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Sparkles, Gamepad2, History, Snowflake, BookOpen, Volume2, VolumeX } from 'lucide-react'
 import { GameHeader } from '@/components/games/GameHeader'
 import { GameFooter } from '@/components/games/GameFooter'
@@ -14,7 +14,7 @@ import { GameResultModal } from '@/components/games/GameResultModal'
 import { gamesApi } from '@/lib/games-api'
 import { useGameStore } from '@/store/useGameStore'
 import { useGameClock } from '@/hooks/useGameClock'
-import { getGameWindowStatus, getSnowflakeMultiplier, DEBUG_TEST_MODE } from '@/constants/games'
+import { getGameWindowStatus, getSnowflakeMultiplier, getVnDayKey, DEBUG_TEST_MODE } from '@/constants/games'
 import { soundEffects } from '@/lib/sound-effects'
 import type { SnowflakeResult } from '@/components/games/snowflake/SnowflakeGameArea'
 import type { GameStatus } from '@/types/games'
@@ -35,7 +35,7 @@ export default function SnowflakeGamePage() {
   const [showResultModal, setShowResultModal] = useState(false)
 
   const { setSnowflakes, setGameQuotas } = useGameStore()
-  const { vnNow } = useGameClock()
+  const { vnNow, vnDayKey } = useGameClock()
   const multiplier = getSnowflakeMultiplier(vnNow)
 
   useEffect(() => {
@@ -58,12 +58,12 @@ export default function SnowflakeGamePage() {
           setGameQuotas(quotaMap as Parameters<typeof setGameQuotas>[0])
         }
       } catch {
-        const clientStatus = getGameWindowStatus('snowflake', vnNow)
+        const clientStatus = getGameWindowStatus('snowflake', new Date())
         setStatus(clientStatus)
       }
     }
     init()
-  }, [vnNow, setGameQuotas])
+  }, [vnDayKey, setGameQuotas])
 
   // Lấy số dư từ user_info trong localStorage & khôi phục thống kê thành tích
   useEffect(() => {
@@ -95,14 +95,15 @@ export default function SnowflakeGamePage() {
     gamesApi.getLedger({ game: 'snowflake', limit: 100 })
       .then(({ data }) => {
         if (data?.entries && data.entries.length > 0) {
-          const nowStr = new Date().toISOString().slice(0, 10)
+          const nowStr = getVnDayKey()
           let todaySum = 0
           let maxScore = 0
           let seasonSum = 0
           for (const e of data.entries) {
             if (e.amount > 0) {
               seasonSum += e.amount
-              if (e.createdAt?.slice(0, 10) === nowStr) {
+              const entryDay = e.dayKey || (e.createdAt ? getVnDayKey(new Date(e.createdAt)) : '')
+              if (entryDay === nowStr) {
                 todaySum += e.amount
               }
               if (e.amount > maxScore) {
@@ -124,7 +125,7 @@ export default function SnowflakeGamePage() {
       .catch(() => { /* noop */ })
   }, [setSnowflakes])
 
-  const handleScoreUpdate = (today: number, record: number) => {
+  const handleScoreUpdate = useCallback((today: number, record: number) => {
     setStats((prev) => {
       const next = {
         today: prev.today + today,
@@ -136,13 +137,16 @@ export default function SnowflakeGamePage() {
       }
       return next
     })
-    if (today > 0) setQuotaUsed(1)
-  }
+    setQuotaUsed(1)
+    if (!DEBUG_TEST_MODE) {
+      setStatus('quota_reached')
+    }
+  }, [])
 
-  const handleResult = (res: SnowflakeResult) => {
+  const handleResult = useCallback((res: SnowflakeResult) => {
     setSnowflakeResult(res)
     setShowResultModal(true)
-  }
+  }, [])
 
   const isPlayable = DEBUG_TEST_MODE ? true : status === 'open'
   const closedReason =

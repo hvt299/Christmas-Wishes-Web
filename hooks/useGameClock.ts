@@ -26,13 +26,19 @@ export function useGameClock(): GameClock {
     const md = dayKey.slice(5)
 
     // Tính giây tới 00:00 VN
-    const vnDateStr = new Intl.DateTimeFormat('sv-SE', {
+    const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Asia/Ho_Chi_Minh',
-        hour: '2-digit', minute: '2-digit', second: '2-digit',
-    }).format(vnNow)
-    const [hh, mm, ss] = vnDateStr.slice(11).split(':').map(Number)
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+    }).formatToParts(vnNow)
+    const getPart = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0)
+    const hh = getPart('hour')
+    const mm = getPart('minute')
+    const ss = getPart('second')
     const elapsed = hh * 3600 + mm * 60 + ss
-    const secondsToMidnight = 86400 - elapsed
+    const secondsToMidnight = Math.max(0, 86400 - elapsed)
 
     const pad = (n: number) => String(n).padStart(2, '0')
     const h = Math.floor(secondsToMidnight / 3600)
