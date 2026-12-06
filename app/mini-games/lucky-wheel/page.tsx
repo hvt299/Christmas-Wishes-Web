@@ -326,7 +326,7 @@ export default function LuckyWheelPage() {
                   <span className="text-[11px] text-white/45">
                     {activeMode === 'free'
                       ? 'Làm mới vào 00:00 GMT+7 mỗi ngày'
-                      : 'Cơ hội nhận tới 500 bông tuyết · Không giới hạn lượt'}
+                      : 'Cơ hội nhận tới 550 bông tuyết · Không giới hạn lượt'}
                   </span>
                 </div>
               </section>

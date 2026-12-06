@@ -52,52 +52,54 @@ class SoundEffectsManager {
   }
 
   /** Bắt bông tuyết trong Snowflake Game */
-  public playCatch(type: 'snow' | 'crystal' | 'gold' | 'coal' | 'shadow') {
+  public playCatch(type: 'snow' | 'candy' | 'crystal' | 'bell' | 'gold' | 'gift' | 'coal' | 'shadow') {
     if (this.isMuted) return
     const ctx = this.getContext()
     if (!ctx) return
 
     const now = ctx.currentTime
 
-    if (type === 'snow') {
+    if (type === 'snow' || type === 'candy') {
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
-      osc.type = 'sine'
-      osc.frequency.setValueAtTime(880, now)
-      osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08)
+      osc.type = type === 'candy' ? 'triangle' : 'sine'
+      osc.frequency.setValueAtTime(type === 'candy' ? 988 : 880, now)
+      osc.frequency.exponentialRampToValueAtTime(type === 'candy' ? 1480 : 1320, now + 0.08)
       gain.gain.setValueAtTime(0.12, now)
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12)
       osc.connect(gain)
       gain.connect(ctx.destination)
       osc.start(now)
       osc.stop(now + 0.13)
-    } else if (type === 'crystal') {
+    } else if (type === 'crystal' || type === 'bell') {
       // Sparkling chord
-      ;[1046, 1318, 1567].forEach((freq, idx) => {
+      const notes = type === 'bell' ? [1174, 1480, 1760] : [1046, 1318, 1567]
+      notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator()
         const gain = ctx.createGain()
-        osc.type = 'triangle'
+        osc.type = type === 'bell' ? 'sine' : 'triangle'
         osc.frequency.setValueAtTime(freq, now + idx * 0.03)
-        gain.gain.setValueAtTime(0.09, now + idx * 0.03)
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.03 + 0.15)
+        gain.gain.setValueAtTime(0.10, now + idx * 0.03)
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.03 + 0.16)
         osc.connect(gain)
         gain.connect(ctx.destination)
         osc.start(now + idx * 0.03)
-        osc.stop(now + idx * 0.03 + 0.16)
+        osc.stop(now + idx * 0.03 + 0.17)
       })
-    } else if (type === 'gold') {
-      // Golden bell arpeggio
-      ;[659, 830, 987, 1318].forEach((freq, idx) => {
+    } else if (type === 'gold' || type === 'gift') {
+      // Golden / Gift bell arpeggio
+      const notes = type === 'gift' ? [784, 988, 1175, 1568, 1975] : [659, 830, 987, 1318]
+      notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator()
         const gain = ctx.createGain()
         osc.type = 'sine'
-        osc.frequency.setValueAtTime(freq, now + idx * 0.04)
-        gain.gain.setValueAtTime(0.14, now + idx * 0.04)
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.04 + 0.25)
+        osc.frequency.setValueAtTime(freq, now + idx * 0.035)
+        gain.gain.setValueAtTime(0.14, now + idx * 0.035)
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.035 + 0.25)
         osc.connect(gain)
         gain.connect(ctx.destination)
-        osc.start(now + idx * 0.04)
-        osc.stop(now + idx * 0.04 + 0.26)
+        osc.start(now + idx * 0.035)
+        osc.stop(now + idx * 0.035 + 0.26)
       })
     } else if (type === 'coal') {
       // Deep thud

@@ -150,9 +150,9 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                   <h3 className="font-serif text-sm font-bold text-yellow-300">Tốc Độ & Cao Trào</h3>
                 </div>
                 <div className="space-y-1.5 pl-6 text-xs text-white/70 leading-relaxed">
-                  <p>• <strong className="text-white/90">0 – 25 giây:</strong> Tốc độ bình thường, thoải mái thu thập.</p>
-                  <p>• <strong className="text-white/90">25 – 42 giây:</strong> Tăng tốc dần lên ×1.35 — cẩn thận hơn!</p>
-                  <p>• <strong className="text-yellow-300">⚡ 42 – 60 giây (Cao trào):</strong> Tốc độ tăng vọt lên ×2.1 — Bão tuyết bùng nổ!</p>
+                  <p>• <strong className="text-white/90">0 – 20 giây:</strong> Nhịp rơi vừa phải ở 7 làn, đa dạng vật phẩm để làm quen.</p>
+                  <p>• <strong className="text-white/90">20 – 42 giây:</strong> Tăng tốc lên ×1.45, xuất hiện các đợt rơi đôi!</p>
+                  <p>• <strong className="text-yellow-300">⚡ 42 – 60 giây (Cao trào):</strong> Tốc độ đạt ×2.3 — Bão tuyết dồn dập hơn với nhiều đợt rơi đôi!</p>
                 </div>
               </div>
 
@@ -165,36 +165,57 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                   <div className="flex items-center gap-2.5 rounded-xl border border-sky-400/25 bg-sky-950/30 p-2.5">
                     <span className="text-xl">❄️</span>
                     <div>
-                      <p className="font-bold text-sky-200 text-xs">Tuyết thường · +1 đến +2 ❄️</p>
-                      <p className="text-[10px] text-white/55">Tỷ lệ: ~44% · Rơi chậm</p>
+                      <p className="font-bold text-sky-200 text-xs">Tuyết thường · +2 đến +3 ❄️</p>
+                      <p className="text-[10px] text-white/55">Tỷ lệ: 30% · Rơi nhẹ nhàng</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2.5 rounded-xl border border-rose-400/25 bg-rose-950/30 p-2.5">
+                    <span className="text-xl">🍬</span>
+                    <div>
+                      <p className="font-bold text-rose-200 text-xs">Kẹo gậy Noel · +3 đến +5 ❄️</p>
+                      <p className="text-[10px] text-white/55">Tỷ lệ: 14% · Rơi vừa</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2.5 rounded-xl border border-cyan-400/25 bg-cyan-950/30 p-2.5">
                     <span className="text-xl">💎</span>
                     <div>
-                      <p className="font-bold text-cyan-200 text-xs">Tuyết pha lê · +3 đến +5 ❄️</p>
-                      <p className="text-[10px] text-white/55">Tỷ lệ: ~11% · Tốc độ vừa</p>
+                      <p className="font-bold text-cyan-200 text-xs">Tuyết pha lê · +5 đến +7 ❄️</p>
+                      <p className="text-[10px] text-white/55">Tỷ lệ: 12% · Rơi nhanh</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2.5 rounded-xl border border-yellow-400/25 bg-yellow-950/30 p-2.5">
+                    <span className="text-xl">🔔</span>
+                    <div>
+                      <p className="font-bold text-yellow-200 text-xs">Chuông vàng · +7 đến +10 ❄️</p>
+                      <p className="text-[10px] text-white/55">Tỷ lệ: 7% · Rơi nhanh</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2.5 rounded-xl border border-amber-400/25 bg-amber-950/30 p-2.5">
                     <span className="text-xl">🌟</span>
                     <div>
-                      <p className="font-bold text-amber-200 text-xs">Tuyết vàng · +6 đến +10 ❄️</p>
-                      <p className="text-[10px] text-white/55">Tỷ lệ: ~7% · Rơi nhanh, hiếm</p>
+                      <p className="font-bold text-amber-200 text-xs">Ngôi sao vàng · +10 đến +15 ❄️</p>
+                      <p className="text-[10px] text-white/55">Tỷ lệ: 5% · Rơi rất nhanh</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2.5 rounded-xl border border-emerald-400/25 bg-emerald-950/30 p-2.5">
+                    <span className="text-xl">🎁</span>
+                    <div>
+                      <p className="font-bold text-emerald-200 text-xs">Hộp quà bí ẩn · +15 đến +22 ❄️</p>
+                      <p className="text-[10px] text-white/55">Tỷ lệ: 2% · Cực hiếm, siêu nhanh!</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2.5 rounded-xl border border-red-500/25 bg-red-950/30 p-2.5">
                     <span className="text-xl">🪨</span>
                     <div>
                       <p className="font-bold text-red-300 text-xs">Than đá · −2 ❄️</p>
-                      <p className="text-[10px] text-white/55">Bẫy trừ điểm · Tỷ lệ: ~21%</p>
+                      <p className="text-[10px] text-white/55">Bẫy trừ điểm · Tỷ lệ: 17%</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2.5 rounded-xl border border-purple-500/25 bg-purple-950/30 p-2.5 sm:col-span-2">
+                  <div className="flex items-center gap-2.5 rounded-xl border border-purple-500/25 bg-purple-950/30 p-2.5">
                     <span className="text-xl">🌑</span>
                     <div>
                       <p className="font-bold text-purple-300 text-xs">Bóng đen bí ẩn · −4 ❄️ + tối màn 1.2s</p>
-                      <p className="text-[10px] text-white/55">Làm tối đen màn chơi, che khuất vật phẩm 1.2 giây · Tỷ lệ: ~17%</p>
+                      <p className="text-[10px] text-white/55">Che khuất tầm nhìn 1.2 giây · Tỷ lệ: 13%</p>
                     </div>
                   </div>
                 </div>
@@ -229,8 +250,8 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                 </div>
                 <div className="grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-4">
                   {[
-                    { emoji: '🎯', name: 'Mục tiêu', val: '+4 ❄️', color: 'border-yellow-400/30 bg-yellow-950/30 text-yellow-200' },
-                    { emoji: '🎁', name: 'Thưởng nhỏ', val: '+2 ❄️', color: 'border-green-400/30 bg-green-950/30 text-green-200' },
+                    { emoji: '🎯', name: 'Mục tiêu', val: '+5 ❄️', color: 'border-yellow-400/30 bg-yellow-950/30 text-yellow-200' },
+                    { emoji: '🎁', name: 'Thưởng nhỏ', val: '+3 ❄️', color: 'border-green-400/30 bg-green-950/30 text-green-200' },
                     { emoji: '💀', name: 'Bẫy', val: '−5 ❄️', color: 'border-red-400/30 bg-red-950/30 text-red-300' },
                     { emoji: '🎅', name: 'Khiên', val: 'Chặn 1 bẫy', color: 'border-blue-400/30 bg-blue-950/30 text-blue-200' },
                   ].map((t) => (
@@ -242,7 +263,7 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                   ))}
                 </div>
                 <p className="mt-2 pl-1 text-[11px] text-white/55">
-                  ✨ <strong>Thưởng hoàn hảo:</strong> Tìm đủ 4 mục tiêu, không dính bẫy → nhận thêm bonus tăng dần theo mốc (từ +6 đến +20 ❄️).
+                  ✨ <strong>Thưởng hoàn hảo:</strong> Tìm đủ 4 mục tiêu, không dính bẫy → nhận thêm bonus tăng dần theo mốc (từ +8 đến +25 ❄️).
                 </p>
               </div>
 
