@@ -13,36 +13,75 @@ import type { DropEvent, CatchLogEntry } from '@/types/games'
 
 function generateMockDropSchedule(): DropEvent[] {
   const items: DropEvent[] = []
-  let spawnAt = 0.5
+  const lanes = [0.10, 0.23, 0.36, 0.50, 0.64, 0.77, 0.90]
+  let spawnAt = 0.35
+  const recentLanes: number[] = []
+  const recentItems: string[] = []
+
   const regularTypes: Array<{ itemId: string; val: number }> = [
     { itemId: 'snow', val: 2 },
-    { itemId: 'snow', val: 1 },
-    { itemId: 'crystal', val: 4 },
+    { itemId: 'candy', val: 3 },
+    { itemId: 'crystal', val: 5 },
+    { itemId: 'bell', val: 6 },
     { itemId: 'coal', val: -2 },
+    { itemId: 'shadow', val: -4 },
   ]
   const frenzyTypes: Array<{ itemId: string; val: number }> = [
     { itemId: 'snow', val: 2 },
-    { itemId: 'crystal', val: 4 },
+    { itemId: 'candy', val: 3 },
     { itemId: 'crystal', val: 5 },
-    { itemId: 'gold', val: 8 },
+    { itemId: 'bell', val: 7 },
     { itemId: 'gold', val: 10 },
+    { itemId: 'gift', val: 15 },
     { itemId: 'coal', val: -2 },
-    { itemId: 'shadow', val: -4 },
     { itemId: 'shadow', val: -4 },
   ]
 
   while (spawnAt < 58.5) {
-    const isFrenzy = spawnAt > 38
-    const list = isFrenzy ? frenzyTypes : regularTypes
-    const picked = list[Math.floor(Math.random() * list.length)]
-    items.push({
-      itemId: picked.itemId,
-      spawnAt: parseFloat(spawnAt.toFixed(2)),
-      x: Math.random() * 0.8 + 0.1,
-      value: picked.val,
-    })
-    // Tần suất rơi tăng mạnh ở các giây cuối để tạo cao trào kịch tính
-    const interval = isFrenzy ? 0.65 + Math.random() * 0.8 : 1.3 + Math.random() * 1.8
+    const isMid = spawnAt >= 20 && spawnAt < 42
+    const isFrenzy = spawnAt >= 42
+    const doubleChance = isFrenzy ? 0.35 : isMid ? 0.25 : 0.15
+    const waveCount = Math.random() < doubleChance ? 2 : 1
+
+    const usedWaveLanes = new Set<number>()
+    const usedWaveItems = new Set<string>()
+    for (let w = 0; w < waveCount; w++) {
+      const availableLanes = lanes
+        .map((_, i) => i)
+        .filter((i) => !usedWaveLanes.has(i) && !recentLanes.includes(i))
+      const lanePool =
+        availableLanes.length > 0
+          ? availableLanes
+          : lanes.map((_, i) => i).filter((i) => !usedWaveLanes.has(i))
+      const lane = lanePool[Math.floor(Math.random() * lanePool.length)]
+      usedWaveLanes.add(lane)
+      recentLanes.push(lane)
+      if (recentLanes.length > 2) recentLanes.shift()
+
+      const list = isFrenzy ? frenzyTypes : regularTypes
+      const candidates = list.filter(
+        (it) => !recentItems.includes(it.itemId) && !usedWaveItems.has(it.itemId),
+      )
+      const pool = candidates.length > 0 ? candidates : list
+      const picked = pool[Math.floor(Math.random() * pool.length)]
+      recentItems.push(picked.itemId)
+      if (recentItems.length > 2) recentItems.shift()
+      usedWaveItems.add(picked.itemId)
+
+      const x = parseFloat(Math.max(0.08, Math.min(0.92, lanes[lane] + (Math.random() - 0.5) * 0.05)).toFixed(4))
+      items.push({
+        itemId: picked.itemId,
+        spawnAt: parseFloat((spawnAt + w * 0.24).toFixed(2)),
+        x,
+        value: picked.val,
+      })
+    }
+
+    const interval = isFrenzy
+      ? 0.50 + Math.random() * 0.35
+      : isMid
+      ? 0.70 + Math.random() * 0.45
+      : 0.95 + Math.random() * 0.50
     spawnAt += interval
   }
   return items

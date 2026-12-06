@@ -87,7 +87,7 @@ export default function MiniGamesPage() {
       icon: '🎡',
       seasonLabel: '01/12 đến 31/12',
       badgeText: '1 lượt quay miễn phí/ngày · VIP thả ga',
-      desc: 'Mỗi ngày nhận 1 lượt quay hoàn toàn MIỄN PHÍ! Hoặc tham gia vòng VIP 40❄️ không giới hạn với giải thưởng tới 500❄️. Đặc biệt nhân ×2 vào 24/12 & ×3 vào 25/12.',
+      desc: 'Mỗi ngày nhận 1 lượt quay hoàn toàn MIỄN PHÍ! Hoặc tham gia vòng VIP 40❄️ không giới hạn với giải thưởng tới 550❄️. Đặc biệt nhân ×2 vào 24/12 & ×3 vào 25/12.',
       href: '/mini-games/lucky-wheel',
       accentGradient: 'from-transparent via-purple-300 to-transparent',
       iconBg: 'bg-linear-to-br from-purple-400/30 to-purple-950/70 text-purple-100',

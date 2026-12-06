@@ -224,9 +224,9 @@ export default function CardFlipPage() {
       let newShieldActive = shieldActive
 
       if (cardData.cardType === 'target') {
-        delta = 4
+        delta = 5
       } else if (cardData.cardType === 'bonus') {
-        delta = 2
+        delta = 3
       } else if (cardData.cardType === 'shield') {
         delta = 0
         newShieldActive = true
@@ -280,7 +280,7 @@ export default function CardFlipPage() {
       if (isDone) {
         soundEffects.playWinFanfare()
         const isPerfect = nextTargetsFound >= 4 && trapCountRef.current === 0
-        const finalScore = Math.max(0, nextRawScore * multiplier + (isPerfect ? 6 : 0))
+        const finalScore = Math.max(0, nextRawScore * multiplier + (isPerfect ? 8 : 0))
         const nextBalance = (snowflakes || 150) + finalScore
 
         setResult({

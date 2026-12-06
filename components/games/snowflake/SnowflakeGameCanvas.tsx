@@ -14,8 +14,11 @@ interface Props {
 
 const ITEM_EMOJI: Record<string, string> = {
     snow:    '❄️',
+    candy:   '🍬',
     crystal: '💎',
+    bell:    '🔔',
     gold:    '🌟',
+    gift:    '🎁',
     coal:    '🪨',
     shadow:  '🌑',
 }
@@ -28,13 +31,25 @@ interface FallingItem {
     y: number         // 0–1 relative
     spawnAt: number
     fallDuration: number
+    swayAmp: number
+    swayPhase: number
     emoji: string
     caught: boolean
     missed: boolean
 }
 
+const CANVAS_W = 480
+const CANVAS_H = 380
 const BASKET_W = 100
 const BASKET_H = 40
+const BASKET_BOTTOM_MARGIN = 14
+const BASKET_SIDE_MARGIN_PX = 14
+const BASKET_MIN_X = (BASKET_W / 2 + BASKET_SIDE_MARGIN_PX) / CANVAS_W
+const BASKET_MAX_X = 1 - BASKET_MIN_X
+const ITEM_MIN_X = 0.08
+const ITEM_MAX_X = 0.92
+const ITEM_VERTICAL_MARGIN_PX = 30
+const ITEM_START_Y = ITEM_VERTICAL_MARGIN_PX / CANVAS_H
 const CATCH_RADIUS = 55
 
 export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: Props) {
@@ -68,14 +83,17 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
             const fallDuration = itemDef
                 ? itemDef.fallDurationMin + Math.random() * (itemDef.fallDurationMax - itemDef.fallDurationMin)
                 : 4
+            const hasSway = ev.itemId === 'snow' || ev.itemId === 'candy' || ev.itemId === 'crystal'
             return {
                 id: `item-${idx}`,
                 itemId: ev.itemId,
                 value: ev.value,
-                x: ev.x,
-                y: -0.05,
+                x: Math.max(ITEM_MIN_X, Math.min(ITEM_MAX_X, ev.x)),
+                y: ITEM_START_Y,
                 spawnAt: ev.spawnAt,
                 fallDuration,
+                swayAmp: hasSway ? 0.015 + Math.random() * 0.015 : 0,
+                swayPhase: Math.random() * Math.PI * 2,
                 emoji: ITEM_EMOJI[ev.itemId] ?? '❄️',
                 caught: false,
                 missed: false,
@@ -90,7 +108,7 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
 
     // Controls
     const handleMove = useCallback((relX: number) => {
-        stateRef.current.basketX = Math.max(0.08, Math.min(0.92, relX))
+        stateRef.current.basketX = Math.max(BASKET_MIN_X, Math.min(BASKET_MAX_X, relX))
     }, [])
 
     const onMouseMove = useCallback((e: MouseEvent) => {
@@ -109,9 +127,9 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
 
     const onKeyDown = useCallback((e: KeyboardEvent) => {
         if (e.key === 'ArrowLeft') {
-            stateRef.current.basketX = Math.max(0.08, stateRef.current.basketX - 0.06)
+            stateRef.current.basketX = Math.max(BASKET_MIN_X, stateRef.current.basketX - 0.06)
         } else if (e.key === 'ArrowRight') {
-            stateRef.current.basketX = Math.min(0.92, stateRef.current.basketX + 0.06)
+            stateRef.current.basketX = Math.min(BASKET_MAX_X, stateRef.current.basketX + 0.06)
         }
     }, [])
 
@@ -130,14 +148,14 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
         s.lastTime = now
         const elapsed = now - s.startTime
 
-        // Tốc độ rơi tăng dần kịch tính, bùng nổ ở 18 giây cuối
+        // Tốc độ rơi tăng dần kịch tính theo 3 giai đoạn, bùng nổ ở 20 giây cuối
         let speedMult = 1.0
-        if (elapsed > 42) {
-            // Giai đoạn cao trào (1.35x -> 2.1x)
-            speedMult = 1.35 + ((elapsed - 42) / 18) * 0.75
-        } else if (elapsed > 25) {
-            // Tăng tốc dần (1.0x -> 1.35x)
-            speedMult = 1.0 + ((elapsed - 25) / 17) * 0.35
+        if (elapsed > 40) {
+            // Giai đoạn cao trào (1.45x -> 2.3x)
+            speedMult = 1.45 + ((elapsed - 40) / 20) * 0.85
+        } else if (elapsed > 20) {
+            // Tăng tốc dần (1.0x -> 1.45x)
+            speedMult = 1.0 + ((elapsed - 20) / 20) * 0.45
         }
 
         // Background: Rich Winter Night Sky (Brighter & High Contrast)
@@ -179,21 +197,22 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
             if (item.caught || item.missed) continue
             if (elapsed < item.spawnAt) continue
 
-            // Tốc độ rơi tăng dần theo nhịp thời gian
+            // Tốc độ rơi tăng dần theo nhịp thời gian + đung đưa nhẹ cho tuyết/kẹo/pha lê
             item.y += (dt / item.fallDuration) * speedMult
 
-            const px = item.x * W
+            const sway = item.swayAmp > 0 ? Math.sin(elapsed * 3.2 + item.swayPhase) * item.swayAmp : 0
+            const px = Math.max(ITEM_MIN_X, Math.min(ITEM_MAX_X, item.x + sway)) * W
             const py = item.y * H
 
-            // Biến mất ngay lập tức khi chạm viền dưới
-            if (item.y >= 0.98 || py >= H - 8) {
+            // Biến mất trước khi chạm viền dưới để vật phẩm không đè lên viền khung
+            if (py >= H - ITEM_VERTICAL_MARGIN_PX) {
                 item.missed = true
                 continue
             }
 
             // Kiểm tra bắt được
-            const basketPx = s.basketX * W
-            const basketPy = H - BASKET_H - 10
+            const basketPx = Math.max(BASKET_MIN_X, Math.min(BASKET_MAX_X, s.basketX)) * W
+            const basketPy = H - BASKET_H - BASKET_BOTTOM_MARGIN
             const dist = Math.hypot(px - basketPx, py - basketPy)
 
             if (dist < CATCH_RADIUS) {
@@ -223,16 +242,29 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
                 continue
             }
 
-            // Vẽ emoji sắc nét (Không vẽ hình tròn màu xanh phía sau)
+            // Vẽ emoji sắc nét (fade-in nhẹ khi mới xuất hiện)
             if (!isBlackout) {
                 ctx.save()
-                if (item.itemId === 'gold') {
+                ctx.globalAlpha = Math.min(1, Math.max(0.15, (elapsed - item.spawnAt) / 0.18))
+                if (item.itemId === 'gift') {
+                    ctx.shadowColor = '#34d399'
+                    ctx.shadowBlur = 20
+                    ctx.font = '40px serif'
+                } else if (item.itemId === 'gold') {
                     ctx.shadowColor = '#fde047'
                     ctx.shadowBlur = 18
                     ctx.font = '40px serif'
+                } else if (item.itemId === 'bell') {
+                    ctx.shadowColor = '#fbbf24'
+                    ctx.shadowBlur = 16
+                    ctx.font = '36px serif'
                 } else if (item.itemId === 'crystal') {
                     ctx.shadowColor = '#38bdf8'
                     ctx.shadowBlur = 16
+                    ctx.font = '36px serif'
+                } else if (item.itemId === 'candy') {
+                    ctx.shadowColor = '#fb7185'
+                    ctx.shadowBlur = 14
                     ctx.font = '36px serif'
                 } else if (item.itemId === 'snow') {
                     ctx.shadowColor = '#e0f2fe'
@@ -281,8 +313,8 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
         }
 
         // Giỏ Giáng Sinh ấm áp phát sáng phong cách nghệ thuật
-        const bx = s.basketX * W
-        const by = H - BASKET_H - 10
+        const bx = Math.max(BASKET_MIN_X, Math.min(BASKET_MAX_X, s.basketX)) * W
+        const by = H - BASKET_H - BASKET_BOTTOM_MARGIN
         const bw = BASKET_W
         const bh = BASKET_H
 
@@ -478,8 +510,8 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
             {/* Canvas */}
             <canvas
                 ref={canvasRef}
-                width={480}
-                height={380}
+                width={CANVAS_W}
+                height={CANVAS_H}
                 className="w-full touch-none"
                 tabIndex={0}
                 aria-label="Khu vực chơi Săn Bông Tuyết. Dùng chuột, ngón tay hoặc phím mũi tên để di chuyển giỏ."
