@@ -42,7 +42,7 @@ export const DAILY_QUOTAS: Record<GameId, number | null> = {
 // ------------------------------------------------------------
 // SĂN BÔNG TUYẾT — Vật phẩm rơi
 // ------------------------------------------------------------
-export type SnowflakeItemType = 'snow' | 'crystal' | 'gold' | 'coal' | 'shadow'
+export type SnowflakeItemType = 'snow' | 'candy' | 'crystal' | 'bell' | 'gold' | 'gift' | 'coal' | 'shadow'
 
 export interface SnowflakeItem {
   id: SnowflakeItemType
@@ -65,41 +65,65 @@ export const SNOWFLAKE_ITEMS: SnowflakeItem[] = [
     id: 'snow',
     emoji: '❄️',
     label: 'Tuyết thường',
-    min: 1, max: 2,
-    fallDurationMin: 5, fallDurationMax: 6,
-    weight: 0.44,
+    min: 2, max: 3,
+    fallDurationMin: 3.6, fallDurationMax: 4.6,
+    weight: 0.30,
+  },
+  {
+    id: 'candy',
+    emoji: '🍬',
+    label: 'Kẹo gậy Noel',
+    min: 3, max: 5,
+    fallDurationMin: 3.0, fallDurationMax: 3.8,
+    weight: 0.14,
   },
   {
     id: 'crystal',
     emoji: '💎',
     label: 'Tuyết pha lê',
-    min: 3, max: 5,
-    fallDurationMin: 3.5, fallDurationMax: 4.5,
-    weight: 0.11,
+    min: 5, max: 7,
+    fallDurationMin: 2.5, fallDurationMax: 3.3,
+    weight: 0.12,
+  },
+  {
+    id: 'bell',
+    emoji: '🔔',
+    label: 'Chuông vàng',
+    min: 7, max: 10,
+    fallDurationMin: 2.2, fallDurationMax: 2.8,
+    weight: 0.07,
   },
   {
     id: 'gold',
     emoji: '🌟',
-    label: 'Tuyết vàng',
-    min: 6, max: 10,
-    fallDurationMin: 2, fallDurationMax: 2.5,
-    weight: 0.07,
+    label: 'Ngôi sao vàng',
+    min: 10, max: 15,
+    fallDurationMin: 1.7, fallDurationMax: 2.2,
+    weight: 0.05,
+  },
+  {
+    id: 'gift',
+    emoji: '🎁',
+    label: 'Hộp quà bí ẩn',
+    min: 15, max: 22,
+    fallDurationMin: 1.4, fallDurationMax: 1.8,
+    weight: 0.02,
   },
   {
     id: 'coal',
     emoji: '🪨',
     label: 'Cục than',
     min: -2, max: -2,
-    fallDurationMin: 3.5, fallDurationMax: 4.5,
-    weight: 0.21,
+    fallDurationMin: 2.6, fallDurationMax: 3.5,
+    weight: 0.17,
   },
   {
     id: 'shadow',
     emoji: '🌑',
     label: 'Bóng đen',
     min: -4, max: -4,
-    fallDurationMin: 3.5, fallDurationMax: 4.5,
-    weight: 0.17,
+    fallDurationMin: 2.5, fallDurationMax: 3.3,
+    weight: 0.13,
     effect: 'darken',
   },
 ]
@@ -143,54 +167,54 @@ export const CARD_FLIP_MILESTONES: CardFlipMilestone[] = [
     key: 'week1', label: 'Tuần 1: Khởi động',
     from: '12-01', to: '12-07',
     multiplier: 1, maxFlips: 7, trapCount: 5,
-    previewSec: 4, dailyQuota: 3, perfectBonus: 6,
+    previewSec: 4, dailyQuota: 3, perfectBonus: 8,
     targetDescription: '4 thẻ cùng 1 loại',
   },
   {
     key: 'week2', label: 'Tuần 2: Tăng tốc',
     from: '12-08', to: '12-14',
     multiplier: 1.25, maxFlips: 8, trapCount: 5,
-    previewSec: 3.5, dailyQuota: 3, perfectBonus: 8,
+    previewSec: 3.5, dailyQuota: 3, perfectBonus: 10,
     targetDescription: '2 loại, mỗi loại 2 thẻ',
   },
   {
     key: 'week3', label: 'Tuần 3: Nhiệm màu',
     from: '12-15', to: '12-21',
     multiplier: 1.5, maxFlips: 8, trapCount: 6,
-    previewSec: 3, dailyQuota: 4, perfectBonus: 10,
+    previewSec: 3, dailyQuota: 4, perfectBonus: 12,
     targetDescription: '2 loại, mỗi loại 2 thẻ',
   },
   {
     key: 'week4', label: 'Tuần 4: Chờ đón Noel',
     from: '12-22', to: '12-23',
     multiplier: 1.75, maxFlips: 9, trapCount: 5,
-    previewSec: 3, dailyQuota: 4, perfectBonus: 12,
+    previewSec: 3, dailyQuota: 4, perfectBonus: 15,
     targetDescription: '3 loại (2+1+1)',
   },
   {
     key: 'xmas_eve', label: 'Đêm Giáng Sinh (24/12)',
     from: '12-24', to: '12-24',
     multiplier: 2, maxFlips: 10, trapCount: 4,
-    previewSec: 3.5, dailyQuota: 5, perfectBonus: 15,
+    previewSec: 3.5, dailyQuota: 5, perfectBonus: 18,
     targetDescription: '4 thẻ 🌟, tặng thẻ bí mật',
   },
   {
     key: 'xmas_day', label: 'Ngày Giáng Sinh (25/12)',
     from: '12-25', to: '12-25',
     multiplier: 3, maxFlips: 10, trapCount: 3,
-    previewSec: 4, dailyQuota: 5, perfectBonus: 20,
+    previewSec: 4, dailyQuota: 5, perfectBonus: 25,
     targetDescription: '4 thẻ 🎅, tặng thẻ quà siêu lớn',
   },
 ]
 
 /** Điểm thô từng loại thẻ */
 export const CARD_FLIP_SCORES = {
-  target: 4,
-  bonus: 2,
+  target: 5,
+  bonus: 3,
   trap: -5,
-  perfect_bonus: 6,
-  xmas_eve_secret: 6,
-  xmas_day_big: 8,
+  perfect_bonus: 8,
+  xmas_eve_secret: 8,
+  xmas_day_big: 10,
 } as const
 
 /** Sàn điểm thô trước khi nhân hệ số */
@@ -228,14 +252,14 @@ export interface GiftRewardTier {
 }
 
 export const GIFT_REWARD_TIERS: GiftRewardTier[] = [
-  { id: 'coal',       label: 'Than đá (-30% c)',  emoji: '🪨', multiplier: -0.3, weight: 0.10 },
-  { id: 'empty',      label: 'Hộp rỗng',           emoji: '📦', multiplier:  0,   weight: 0.14 },
-  { id: 'small',      label: 'Quà nhỏ (+0.8c)',    emoji: '🎁', multiplier:  0.8, weight: 0.36 },
-  { id: 'medium',     label: 'Quà vừa (+1.6c)',    emoji: '🎀', multiplier:  1.6, weight: 0.24 },
-  { id: 'large',      label: 'Quà lớn (+3.2c)',    emoji: '🎊', multiplier:  3.2, weight: 0.12 },
-  { id: 'super',      label: 'Quà siêu lớn (+6c)', emoji: '🌟', multiplier:  6,   weight: 0.035 },
+  { id: 'coal',       label: 'Than đá (-30% c)',   emoji: '🪨', multiplier: -0.3,  weight: 0.10 },
+  { id: 'empty',      label: 'Hộp rỗng',            emoji: '📦', multiplier:  0,    weight: 0.14 },
+  { id: 'small',      label: 'Quà nhỏ (+0.9c)',     emoji: '🎁', multiplier:  0.9,  weight: 0.36 },
+  { id: 'medium',     label: 'Quà vừa (+1.75c)',    emoji: '🎀', multiplier:  1.75, weight: 0.24 },
+  { id: 'large',      label: 'Quà lớn (+3.5c)',     emoji: '🎊', multiplier:  3.5,  weight: 0.12 },
+  { id: 'super',      label: 'Quà siêu lớn (+6.5c)', emoji: '🌟', multiplier: 6.5,  weight: 0.035 },
   // Jackpot xác suất riêng theo mode — xử lý ở server
-  { id: 'jackpot',    label: 'Jackpot!',            emoji: '🏆', multiplier:  0,   weight: 0.005 },
+  { id: 'jackpot',    label: 'Jackpot!',            emoji: '🏆', multiplier:  0,    weight: 0.005 },
 ]
 
 /** Giá trị jackpot cố định */
@@ -259,24 +283,24 @@ export interface LuckyWheelSlot {
 
 export const LUCKY_WHEEL_FREE: LuckyWheelSlot[] = [
   { value: 0,   label: 'Chúc bạn may mắn lần sau', weight: 0.15 },
-  { value: 2,   label: '+2 ❄️',  weight: 0.32 },
-  { value: 5,   label: '+5 ❄️',  weight: 0.24 },
-  { value: 10,  label: '+10 ❄️', weight: 0.16 },
-  { value: 20,  label: '+20 ❄️', weight: 0.09 },
-  { value: 50,  label: '+50 ❄️', weight: 0.032 },
-  { value: 100, label: '+100 ❄️', weight: 0.008 },
+  { value: 3,   label: '+3 ❄️',  weight: 0.32 },
+  { value: 8,   label: '+8 ❄️',  weight: 0.24 },
+  { value: 15,  label: '+15 ❄️', weight: 0.16 },
+  { value: 25,  label: '+25 ❄️', weight: 0.09 },
+  { value: 60,  label: '+60 ❄️', weight: 0.032 },
+  { value: 120, label: '+120 ❄️', weight: 0.008 },
 ]
 
 export const LUCKY_WHEEL_VIP_FEE = 40
 
 export const LUCKY_WHEEL_VIP: LuckyWheelSlot[] = [
   { value: 0,   label: 'Chúc bạn may mắn lần sau', weight: 0.16 },
-  { value: 10,  label: '+10 ❄️',  weight: 0.38 },
-  { value: 30,  label: '+30 ❄️',  weight: 0.26 },
-  { value: 60,  label: '+60 ❄️',  weight: 0.12 },
-  { value: 120, label: '+120 ❄️', weight: 0.055 },
-  { value: 250, label: '+250 ❄️', weight: 0.02 },
-  { value: 500, label: '+500 ❄️', weight: 0.005 },
+  { value: 12,  label: '+12 ❄️',  weight: 0.38 },
+  { value: 32,  label: '+32 ❄️',  weight: 0.26 },
+  { value: 65,  label: '+65 ❄️',  weight: 0.12 },
+  { value: 135, label: '+135 ❄️', weight: 0.055 },
+  { value: 280, label: '+280 ❄️', weight: 0.02 },
+  { value: 550, label: '+550 ❄️', weight: 0.005 },
 ]
 
 // ------------------------------------------------------------
