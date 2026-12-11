@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { Calendar, Check, Clock, Gift, Lock, Sparkles, User, X } from 'lucide-react'
+import { Check, Clock, Gift, Lock, Sparkles, User, X } from 'lucide-react'
 import { TREE_DECORATION_CATALOG } from '@/constants/tree-decorations'
 import { getGiftColorClass, renderDecorationSvg } from '@/components/tree-detail/TreeDecoration'
 import type { TreeDecorationType, TreeGift } from '@/types/tree-detail.types'

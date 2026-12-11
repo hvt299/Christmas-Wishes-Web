@@ -3,23 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import {
-    AlertCircle,
-    ArrowLeft,
-    Camera,
-    Check,
-    Copy,
-    Gift,
-    Heart,
-    LogOut,
-    Pencil,
-    Share2,
-    ShieldCheck,
-    Snowflake,
-    Sparkles,
-    TreePine,
-    UserRound,
-} from 'lucide-react'
+import { AlertCircle, ArrowLeft, Camera, Check, Gift, LogOut, Pencil, Share2, ShieldCheck, Snowflake, Sparkles, UserRound } from 'lucide-react'
 import api from '@/lib/api'
 import { getValidAuthToken, clearAuthData } from '@/utils/auth'
 import ChristmasTreeScene from '@/components/tree-detail/ChristmasTreeScene'
@@ -33,20 +17,15 @@ import TreeImageExportModal from '@/components/tree-detail/TreeImageExportModal'
 import { TREE_DECORATION_CATALOG, TREE_ITEMS_PER_PAGE, getThemeConfig } from '@/constants/tree-decorations'
 import { getGiftColorClass, renderDecorationSvg } from '@/components/tree-detail/TreeDecoration'
 import { SnowflakeBalance } from '@/components/games/SnowflakeBalance'
-import type {
-    TreeDecorationType,
-    TreeDetail,
-    TreeGift,
-    TreeGiftContent,
-    TreeTheme,
-    TreeWishContent,
-} from '@/types/tree-detail.types'
+import type { TreeDecorationType, TreeDetail, TreeGift, TreeGiftContent, TreeTheme, TreeWishContent } from '@/types/tree-detail.types'
 
 const ITEMS_PER_PAGE = TREE_ITEMS_PER_PAGE
 
-const sectionClass = 'rounded-3xl border border-amber-200/15 bg-[#071b16]/50 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl'
+const sectionClass = 'rounded-3xl border border-amber-200/15 bg-[#071b16]/45 shadow-[0_20px_60px_rgba(0,0,0,0.3)] backdrop-blur-xl'
 const buttonClass = 'inline-flex items-center justify-center gap-2 rounded-full border border-yellow-300/40 bg-black/25 px-4 py-2 text-sm font-semibold text-yellow-100 transition duration-300 hover:border-yellow-300/70 hover:bg-yellow-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 disabled:cursor-not-allowed disabled:opacity-50'
 const primaryButtonClass = 'inline-flex items-center justify-center gap-2 rounded-full border border-yellow-200/40 bg-linear-to-r from-amber-400 to-yellow-300 px-6 py-3 text-sm font-bold text-[#35150e] shadow-lg transition hover:from-amber-300 hover:to-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-200 disabled:cursor-not-allowed disabled:opacity-50'
+
+const compactPrimaryClass = 'inline-flex w-full items-center justify-center gap-2 rounded-full border border-yellow-200/40 bg-linear-to-r from-amber-400 to-yellow-300 px-4 py-2.5 text-sm font-bold text-[#35150e] shadow-lg transition hover:from-amber-300 hover:to-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-200 disabled:cursor-not-allowed disabled:opacity-50'
 
 type Notice = {
     type: 'success' | 'error' | 'info'
@@ -432,11 +411,15 @@ export default function TreeDetailPage() {
                         <button
                             type="button"
                             onClick={() => void handleShare()}
-                            title="Sao chép liên kết cây"
+                            title={copied ? 'Đã sao chép liên kết!' : 'Sao chép liên kết cây'}
                             aria-label="Sao chép liên kết cây"
                             className="shrink-0 rounded-full p-1 text-white/70 transition hover:bg-yellow-400/10 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-yellow-400 sm:p-1.5"
                         >
-                            <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            {copied ? (
+                                <Check className="h-3.5 w-3.5 text-green-300 sm:h-4 sm:w-4" />
+                            ) : (
+                                <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            )}
                         </button>
 
                         <button
@@ -486,54 +469,14 @@ export default function TreeDetailPage() {
                 </nav>
             </header>
 
-            {/* MAIN CONTENT AREA — Scaled & Compact UI matching game pages */}
-            <div className="relative z-10 mx-auto w-full max-w-5xl grow px-4 pb-12 pt-16 sm:px-6 sm:pt-20">
-                {/* HERO TITLE SECTION - Gọn gàng, tinh tế */}
-                <div className="mb-4 text-center">
-                    <div className="mb-1 flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-yellow-200 sm:text-xs">
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>Mùa yêu thương</span>
-                        <Sparkles className="h-3.5 w-3.5" />
-                    </div>
-
-                    <h1 className="wrap-break-word font-serif text-2xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
-                        {tree.name}
-                    </h1>
-
-                    <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm text-red-100/75">
-                        <span>Mùa Giáng Sinh {tree.year}</span>
-                        <span>·</span>
-                        <span className="font-semibold text-yellow-200">{themeConfig.badge}</span>
-                        <span>·</span>
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-                            {tree.owner?.avatar ? (
-                                <img
-                                    src={tree.owner.avatar}
-                                    alt={ownerName}
-                                    className="h-4 w-4 rounded-full object-cover"
-                                    referrerPolicy="no-referrer"
-                                />
-                            ) : (
-                                <UserRound className="h-3.5 w-3.5 text-yellow-300" />
-                            )}
-                            <span>{ownerName}</span>
-                        </span>
-                        {isOwner && (
-                            <span className="ml-1 inline-flex items-center gap-1 rounded-full border border-green-300/30 bg-green-400/10 px-2 py-0.5 text-[10px] font-bold text-green-200">
-                                <ShieldCheck className="h-3 w-3" /> Cây của bạn
-                            </span>
-                        )}
-                    </div>
-
-                    <div className="mx-auto mt-2.5 h-px w-28 bg-linear-to-r from-transparent via-yellow-400/70 to-transparent" />
-                </div>
-
+            {/* MAIN CONTENT AREA — một thẻ cha duy nhất, tập trung vào cây thông */}
+            <div className="relative z-10 mx-auto w-full max-w-5xl grow px-3 pb-6 pt-20 sm:px-6 sm:pt-24 lg:pt-20">
                 {/* STATUS NOTICE TOAST */}
                 {notice && (
                     <div
                         role="status"
                         aria-live="polite"
-                        className={`mx-auto mb-6 flex max-w-4xl items-start gap-3 rounded-2xl border p-4 text-sm shadow-xl backdrop-blur-xl ${notice.type === 'success'
+                        className={`mx-auto mb-3 flex items-start gap-3 rounded-2xl border p-3 text-sm shadow-xl backdrop-blur-xl ${notice.type === 'success'
                                 ? 'border-green-300/30 bg-green-950/70 text-green-100'
                                 : notice.type === 'info'
                                     ? 'border-yellow-300/30 bg-yellow-950/70 text-yellow-100'
@@ -557,285 +500,248 @@ export default function TreeDetailPage() {
                     </div>
                 )}
 
-                {/* SÂN KHẤU CÂY THÔNG TRUNG TÂM (TINH GỌN, ALL-IN-ONE LAYOUT) */}
-                <section className={`${sectionClass} relative mx-auto max-w-4xl overflow-hidden`}>
+                {/* THẺ CHA: tiêu đề + cây thông + hành động + đếm ngược + danh sách quà */}
+                <section className={`${sectionClass} relative mx-auto w-full overflow-hidden`}>
                     {/* Top Theme Accent Bar */}
                     <div className={`h-1.5 w-full ${getThemeBar(tree.theme)}`} />
 
-                    {/* Integrated Mini HUD: Trạng thái & Đếm ngược */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-yellow-200/10 bg-black/20 px-5 py-3 text-xs sm:text-sm">
-                        <div className="flex items-center gap-2 text-yellow-100">
-                            <Gift className="h-4 w-4 text-yellow-300" />
-                            <span>
-                                <strong className="font-bold text-yellow-300">{gifts.length}</strong> món quà lấp lánh
+                    {/* Tiêu đề gọn trong thẻ */}
+                    <div className="border-b border-yellow-200/10 bg-black/20 px-4 py-2.5 text-center">
+                        <h1 className="wrap-break-word font-serif text-lg font-black text-yellow-300 drop-shadow-md sm:text-2xl">
+                            {tree.name}
+                        </h1>
+                        <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-red-100/75 sm:text-xs">
+                            <span>Mùa Giáng Sinh {tree.year}</span>
+                            <span>·</span>
+                            <span className="font-semibold text-yellow-200">{themeConfig.badge}</span>
+                            <span>·</span>
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                                {tree.owner?.avatar ? (
+                                    <img
+                                        src={tree.owner.avatar}
+                                        alt={ownerName}
+                                        className="h-4 w-4 rounded-full object-cover"
+                                        referrerPolicy="no-referrer"
+                                    />
+                                ) : (
+                                    <UserRound className="h-3.5 w-3.5 text-yellow-300" />
+                                )}
+                                <span>{ownerName}</span>
                             </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            {contentsUnlocked ? (
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-green-300/30 bg-green-400/10 px-3 py-1 text-xs font-bold text-green-200">
-                                    <Sparkles className="h-3.5 w-3.5" /> Đã mở khóa quà tặng!
+                            {isOwner && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-green-300/30 bg-green-400/10 px-2 py-0.5 text-[10px] font-bold text-green-200">
+                                    <ShieldCheck className="h-3 w-3" /> Cây của bạn
                                 </span>
-                            ) : (
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-yellow-300/30 bg-yellow-400/10 px-3 py-1 text-xs font-bold text-yellow-200">
-                                    Mở quà 00:00 · 25/12/{tree.year}
+                            )}
+                            {contentsUnlocked && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-green-300/30 bg-green-400/10 px-2 py-0.5 text-[10px] font-bold text-green-200">
+                                    <Sparkles className="h-3 w-3" /> Đã mở khóa quà tặng
                                 </span>
                             )}
                         </div>
                     </div>
 
-                    {/* The Christmas Tree Centerpiece */}
-                    <div className="px-3 py-4 sm:px-6 sm:py-6">
-                        <ChristmasTreeScene
-                            theme={currentTheme}
-                            tree={tree}
-                            gifts={visibleGifts}
-                            items={visibleGifts}
-                            currentPage={currentPage}
-                            canViewContents={canViewContents}
-                            isOwner={isOwner}
-                            onGiftClick={handleSelectGift}
-                            onSelectGift={handleSelectGift}
-                            onGiftSelect={handleSelectGift}
-                        />
+                    {/* Thân thẻ: desktop 2 cột (cây | bảng thông tin), mobile xếp dọc */}
+                    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem]">
+                        {/* CÂY THÔNG — tâm điểm */}
+                        <div className="flex flex-col items-center justify-center px-3 py-3 sm:px-6 lg:py-2">
+                            <ChristmasTreeScene
+                                theme={currentTheme}
+                                tree={tree}
+                                gifts={visibleGifts}
+                                currentPage={currentPage}
+                                canViewContents={canViewContents}
+                                isOwner={isOwner}
+                                onGiftSelect={handleSelectGift}
+                            />
 
-                        {/* Pagination if gifts > 12 */}
-                        {gifts.length > ITEMS_PER_PAGE && (
-                            <div className="mt-4">
-                                <TreePagination
-                                    currentPage={currentPage}
-                                    totalPages={totalPages}
-                                    totalItems={gifts.length}
-                                    itemsPerPage={ITEMS_PER_PAGE}
-                                    onPageChange={setCurrentPage}
-                                />
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Integrated Action Hub directly below the tree */}
-                    <div className="border-t border-yellow-200/10 bg-black/25 p-5 text-center sm:p-6">
-                        {canSendGift ? (
-                            <div className="mx-auto max-w-lg">
-                                <p className="font-serif text-lg font-bold text-yellow-200 sm:text-xl">
-                                    Gửi một món quà & điều ước đến {ownerName} 🎁
-                                </p>
-                                <p className="mt-1 text-xs leading-relaxed text-red-100/70 sm:text-sm">
-                                    Món quà của bạn sẽ được treo lộng lẫy lên cây và mở ra vào đêm Giáng Sinh!
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowSendGift(true)}
-                                    className={`${primaryButtonClass} mt-4 w-full sm:w-auto shadow-yellow-500/20 hover:scale-105`}
-                                >
-                                    <Gift className="h-4 w-4" />
-                                    <span>Treo quà & viết lời chúc</span>
-                                </button>
-                            </div>
-                        ) : hasSentGift && !isOwner ? (
-                            <div className="mx-auto max-w-lg">
-                                <p className="inline-flex items-center gap-2 font-serif text-base font-bold text-green-200">
-                                    <Check className="h-5 w-5 text-green-300" />
-                                    Bạn đã gửi một món quà lên cây này!
-                                </p>
-                                <p className="mt-1 text-xs text-white/60">
-                                    Món quà và lời chúc của bạn đang nằm trên cây thông chờ {ownerName} mở vào 00:00 ngày 25/12.
-                                </p>
-                            </div>
-                        ) : !isAuthenticated ? (
-                            <div className="mx-auto max-w-lg">
-                                <p className="font-serif text-lg font-bold text-yellow-200">
-                                    Đăng nhập để gửi quà cho {ownerName}
-                                </p>
-                                <p className="mt-1 text-xs text-white/60">
-                                    Hãy để lại món quà và lời chúc ý nghĩa của bạn trên cây thông này.
-                                </p>
-                                <Link href="/login" className={`${primaryButtonClass} mt-4 w-full sm:w-auto`}>
-                                    <UserRound className="h-4 w-4" /> Đăng nhập để gửi quà
-                                </Link>
-                            </div>
-                        ) : isOwner ? (
-                            <div className="mx-auto max-w-lg">
-                                <p className="font-serif text-base font-bold text-yellow-200">
-                                    🎄 Cây Giáng Sinh của bạn đang chờ đón thêm yêu thương
-                                </p>
-                                <p className="mt-1 text-xs text-white/60">
-                                    Hãy chia sẻ liên kết này đến bạn bè và người thân để cùng trang trí cây nhé!
-                                </p>
-                                <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowExportModal(true)}
-                                        className="inline-flex items-center justify-center gap-2 rounded-full border border-yellow-400/50 bg-yellow-400/15 px-4 py-2 text-sm font-bold text-yellow-200 transition hover:bg-yellow-400/25"
-                                    >
-                                        <Camera className="h-4 w-4" />
-                                        <span>Xuất ảnh cây thông</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => void handleShare()}
-                                        className={buttonClass}
-                                    >
-                                        <Share2 className="h-4 w-4" />
-                                        <span>{copied ? 'Đã sao chép liên kết!' : 'Sao chép liên kết'}</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowEditTree(true)}
-                                        className={buttonClass}
-                                    >
-                                        <Pencil className="h-4 w-4" />
-                                        <span>Đổi phong cách cây</span>
-                                    </button>
+                            {gifts.length > ITEMS_PER_PAGE && (
+                                <div className="mt-2 w-full max-w-125">
+                                    <TreePagination
+                                        currentPage={currentPage}
+                                        totalPages={totalPages}
+                                        totalItems={gifts.length}
+                                        itemsPerPage={ITEMS_PER_PAGE}
+                                        onPageChange={setCurrentPage}
+                                    />
                                 </div>
-                            </div>
-                        ) : (
-                            <div>
-                                <p className="text-xs text-white/50">Cây hiện không nhận thêm quà.</p>
-                                <div className="mt-2 flex justify-center">
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowExportModal(true)}
-                                        className="inline-flex items-center gap-1.5 text-xs text-yellow-200/80 hover:text-yellow-200 underline underline-offset-4 transition"
-                                    >
-                                        <Camera className="h-3.5 w-3.5" />
-                                        <span>Tải ảnh thiệp cây thông</span>
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </section>
-
-                {/* COUNTDOWN COMPONENT (ISOLATED TIMER - NO ROOT RE-RENDER LAG) */}
-                {!contentsUnlocked && (
-                    <div className="mx-auto mt-6 max-w-4xl">
-                        <TreeCountdown
-                            year={tree.year}
-                            isOwner={isOwner}
-                            contentsUnlocked={contentsUnlocked}
-                            onUnlockTimeReached={() => void loadTree(false, false)}
-                        />
-                    </div>
-                )}
-
-                {/* GUESTBOOK / DANH SÁCH MÓN QUÀ & NGƯỜI GỬI */}
-                <section className="mx-auto mt-10 max-w-4xl">
-                    <div className="mb-4 flex items-center justify-between">
-                        <div>
-                            <h3 className="font-serif text-xl sm:text-2xl font-bold text-yellow-200">
-                                Quà tặng & Lời chúc gửi trao
-                            </h3>
-                            <p className="mt-0.5 text-xs text-red-100/60">
-                                {gifts.length > 0
-                                    ? `Có ${gifts.length} người bạn đã gửi gắm yêu thương lên cây`
-                                    : 'Khu vườn đang chờ những món quà đầu tiên'}
-                            </p>
-                        </div>
-                        <span className="rounded-full border border-yellow-300/20 bg-yellow-400/5 px-3 py-1 text-xs font-semibold text-yellow-200/80">
-                            {gifts.length} món quà
-                        </span>
-                    </div>
-
-                    {gifts.length === 0 ? (
-                        <div className={`${sectionClass} px-5 py-12 text-center sm:px-8 sm:py-16`}>
-                            <Gift className="mx-auto h-12 w-12 text-yellow-300/40" />
-                            <h4 className="mt-3 font-serif text-lg font-bold text-yellow-200">
-                                Chưa có món quà nào trên cây
-                            </h4>
-                            <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-red-100/60 sm:text-sm">
-                                {isOwner
-                                    ? 'Hãy chia sẻ liên kết cây đến bạn bè để nhận những món quà và lời chúc đầu tiên nhé!'
-                                    : 'Hãy là người đầu tiên trao gửi một món quà và lời chúc may mắn lên cây thông này!'}
-                            </p>
-                            {canSendGift && (
-                                <button
-                                    type="button"
-                                    onClick={() => setShowSendGift(true)}
-                                    className={`${primaryButtonClass} mt-5`}
-                                >
-                                    <Gift className="h-4 w-4" /> Gửi món quà đầu tiên
-                                </button>
                             )}
                         </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
-                            {gifts.map((item, idx) => {
-                                const sender = item.sender
-                                const sName = sender?.fullName || sender?.username || 'Người gửi ẩn danh'
-                                const sAvatar = sender?.avatar
-                                const dateStr = item.createdAt
-                                    ? new Date(item.createdAt).toLocaleDateString('vi-VN', {
-                                        timeZone: 'Asia/Ho_Chi_Minh',
-                                        day: '2-digit',
-                                        month: '2-digit',
-                                    })
-                                    : ''
 
-                                const rawOrnamentType = item.ornamentType || item.gift?.ornamentType
-                                const ornamentType: TreeDecorationType =
-                                    rawOrnamentType && rawOrnamentType in TREE_DECORATION_CATALOG
-                                        ? (rawOrnamentType as TreeDecorationType)
-                                        : 'gift_box'
-                                const rawTheme = item.theme || item.gift?.theme
-                                const colorClass = getGiftColorClass(rawTheme)
-                                const ornamentDef = TREE_DECORATION_CATALOG[ornamentType] || TREE_DECORATION_CATALOG.gift_box
-
-                                return (
-                                    <div
-                                        key={getGiftId(item) || idx}
-                                        onClick={() => void handleSelectGift(item)}
-                                        className={`${sectionClass} group relative flex cursor-pointer items-center gap-3.5 p-4 transition duration-200 hover:-translate-y-1 hover:border-yellow-300/40 hover:bg-black/40`}
-                                    >
-                                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-yellow-300/20 bg-yellow-400/10">
-                                            {sAvatar ? (
-                                                <img
-                                                    src={sAvatar}
-                                                    alt={sName}
-                                                    referrerPolicy="no-referrer"
-                                                    className="h-full w-full object-cover"
-                                                />
-                                            ) : (
-                                                <UserRound className="h-6 w-6 text-amber-200" />
-                                            )}
-                                        </div>
-
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate font-serif text-sm font-bold text-white group-hover:text-yellow-200">
-                                                {sName}
+                        {/* BẢNG THÔNG TIN: chiều cao theo cột cây, danh sách quà cuộn riêng */}
+                        <div className="relative border-t border-yellow-200/10 bg-black/10 lg:min-h-112 lg:border-l lg:border-t-0">
+                            <div className="flex flex-col gap-3 p-3 sm:p-4 lg:absolute lg:inset-0">
+                                {/* Hành động */}
+                                <div className="shrink-0 rounded-2xl border border-yellow-200/10 bg-black/20 p-3 text-center">
+                                    {canSendGift ? (
+                                        <>
+                                            <p className="font-serif text-sm font-bold text-yellow-200 sm:text-base">
+                                                Gửi quà & điều ước đến {ownerName} 🎁
                                             </p>
-                                            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-red-100/60">
-                                                <span className="truncate">{ornamentDef.label}</span>
-                                                {dateStr && <span className="shrink-0">• {dateStr}</span>}
-                                            </div>
-                                        </div>
+                                            <p className="mt-0.5 text-[11px] leading-relaxed text-red-100/70 sm:text-xs">
+                                                Món quà sẽ được treo lên cây và mở vào đêm Giáng Sinh!
+                                            </p>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowSendGift(true)}
+                                                className={`${compactPrimaryClass} mt-2.5`}
+                                            >
+                                                <Gift className="h-4 w-4" />
+                                                <span>Treo quà & viết lời chúc</span>
+                                            </button>
+                                        </>
+                                    ) : hasSentGift && !isOwner ? (
+                                        <>
+                                            <p className="inline-flex items-center gap-1.5 font-serif text-sm font-bold text-green-200">
+                                                <Check className="h-4 w-4 text-green-300" />
+                                                Bạn đã gửi một món quà lên cây này!
+                                            </p>
+                                            <p className="mt-0.5 text-[11px] text-white/60 sm:text-xs">
+                                                Quà và lời chúc đang chờ {ownerName} mở vào 00:00 ngày 25/12.
+                                            </p>
+                                        </>
+                                    ) : !isAuthenticated ? (
+                                        <>
+                                            <p className="font-serif text-sm font-bold text-yellow-200 sm:text-base">
+                                                Đăng nhập để gửi quà cho {ownerName}
+                                            </p>
+                                            <p className="mt-0.5 text-[11px] text-white/60 sm:text-xs">
+                                                Hãy để lại món quà và lời chúc ý nghĩa trên cây thông này.
+                                            </p>
+                                            <Link href="/login" className={`${compactPrimaryClass} mt-2.5`}>
+                                                <UserRound className="h-4 w-4" /> Đăng nhập để gửi quà
+                                            </Link>
+                                        </>
+                                    ) : isOwner ? (
+                                        <>
+                                            <p className="font-serif text-sm font-bold text-yellow-200 sm:text-base">
+                                                🎄 Cây Giáng Sinh của bạn đang chờ đón thêm yêu thương
+                                            </p>
+                                            <p className="mt-0.5 text-[11px] text-white/60 sm:text-xs">
+                                                Dùng nút chia sẻ trên thanh trên cùng để gửi liên kết cho bạn bè.
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <p className="text-xs text-white/50">Cây hiện không nhận thêm quà.</p>
+                                    )}
+                                </div>
 
-                                        {/* Món quà thật sự (Vector SVG Ornament tương ứng với món quà và màu sắc thực tế) */}
-                                        <div
-                                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-yellow-300/20 bg-yellow-400/10 p-1.5 text-yellow-300 shadow-inner transition duration-300 group-hover:scale-110 group-hover:border-yellow-300/50 group-hover:bg-yellow-400/20"
-                                            title={ornamentDef.label}
-                                        >
-                                            <div className="h-7 w-7">
-                                                {renderDecorationSvg(ornamentType, colorClass)}
-                                            </div>
-                                        </div>
+                                {/* Đếm ngược (chỉ khi chưa mở khóa) */}
+                                {!contentsUnlocked && (
+                                    <div className="shrink-0">
+                                        <TreeCountdown
+                                            year={tree.year}
+                                            isOwner={isOwner}
+                                            contentsUnlocked={contentsUnlocked}
+                                            onUnlockTimeReached={() => void loadTree(false, false)}
+                                        />
                                     </div>
-                                )
-                            })}
+                                )}
+
+                                {/* Danh sách quà */}
+                                <div className="flex min-h-0 flex-1 flex-col">
+                                    <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
+                                        <h3 className="font-serif text-sm font-bold text-yellow-200 sm:text-base">
+                                            Quà tặng & Lời chúc
+                                        </h3>
+                                        <span className="rounded-full border border-yellow-300/20 bg-yellow-400/5 px-2.5 py-0.5 text-[11px] font-semibold text-yellow-200/80">
+                                            {gifts.length} món quà
+                                        </span>
+                                    </div>
+
+                                    {gifts.length === 0 ? (
+                                        <div className="rounded-2xl border border-yellow-200/10 bg-black/20 px-4 py-6 text-center">
+                                            <Gift className="mx-auto h-8 w-8 text-yellow-300/40" />
+                                            <p className="mt-2 font-serif text-sm font-bold text-yellow-200">
+                                                Chưa có món quà nào trên cây
+                                            </p>
+                                            <p className="mt-1 text-[11px] leading-relaxed text-red-100/60 sm:text-xs">
+                                                {isOwner
+                                                    ? 'Hãy chia sẻ liên kết cây đến bạn bè để nhận những món quà và lời chúc đầu tiên nhé!'
+                                                    : 'Hãy là người đầu tiên trao gửi một món quà và lời chúc may mắn lên cây thông này!'}
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div className="grid max-h-72 grid-cols-1 content-start gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:max-h-none lg:min-h-0 lg:flex-1 lg:grid-cols-1">
+                                            {gifts.map((item, idx) => {
+                                                const sender = item.sender
+                                                const sName = sender?.fullName || sender?.username || 'Người gửi ẩn danh'
+                                                const sAvatar = sender?.avatar
+                                                const dateStr = item.createdAt
+                                                    ? new Date(item.createdAt).toLocaleDateString('vi-VN', {
+                                                        timeZone: 'Asia/Ho_Chi_Minh',
+                                                        day: '2-digit',
+                                                        month: '2-digit',
+                                                    })
+                                                    : ''
+
+                                                const rawOrnamentType = item.ornamentType || item.gift?.ornamentType
+                                                const ornamentType: TreeDecorationType =
+                                                    rawOrnamentType && rawOrnamentType in TREE_DECORATION_CATALOG
+                                                        ? (rawOrnamentType as TreeDecorationType)
+                                                        : 'gift_box'
+                                                const rawTheme = item.theme || item.gift?.theme
+                                                const colorClass = getGiftColorClass(rawTheme)
+                                                const ornamentDef = TREE_DECORATION_CATALOG[ornamentType] || TREE_DECORATION_CATALOG.gift_box
+
+                                                return (
+                                                    <div
+                                                        key={getGiftId(item) || idx}
+                                                        onClick={() => void handleSelectGift(item)}
+                                                        className="group flex cursor-pointer items-center gap-2.5 rounded-xl border border-yellow-200/10 bg-black/20 p-2.5 transition duration-200 hover:border-yellow-300/40 hover:bg-black/40"
+                                                    >
+                                                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-yellow-300/20 bg-yellow-400/10">
+                                                            {sAvatar ? (
+                                                                <img
+                                                                    src={sAvatar}
+                                                                    alt={sName}
+                                                                    referrerPolicy="no-referrer"
+                                                                    className="h-full w-full object-cover"
+                                                                />
+                                                            ) : (
+                                                                <UserRound className="h-5 w-5 text-amber-200" />
+                                                            )}
+                                                        </div>
+
+                                                        <div className="min-w-0 flex-1">
+                                                            <p className="truncate font-serif text-xs font-bold text-white group-hover:text-yellow-200 sm:text-sm">
+                                                                {sName}
+                                                            </p>
+                                                            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-red-100/60">
+                                                                <span className="truncate">{ornamentDef.label}</span>
+                                                                {dateStr && <span className="shrink-0">• {dateStr}</span>}
+                                                            </div>
+                                                        </div>
+
+                                                        <div
+                                                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-yellow-300/20 bg-yellow-400/10 p-1 text-yellow-300 transition duration-300 group-hover:scale-110 group-hover:border-yellow-300/50"
+                                                            title={ornamentDef.label}
+                                                        >
+                                                            <div className="h-6 w-6">
+                                                                {renderDecorationSvg(ornamentType, colorClass)}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
                         </div>
-                    )}
+                    </div>
                 </section>
             </div>
 
-            {/* FOOTER - Đồng bộ với các trang khác */}
-            <footer className="relative z-10 mt-12 border-t border-yellow-400/10 bg-black/20 px-4 py-6 text-center text-xs text-white/50 backdrop-blur-sm md:text-sm">
+            {/* FOOTER */}
+            <footer className="relative z-10 mt-8 border-t border-yellow-400/10 bg-black/20 px-4 py-5 text-center text-xs text-white/50 backdrop-blur-sm md:text-sm">
                 <p>© {tree.year} Christmas Wishes</p>
                 <p className="mt-1 text-yellow-100/40">Made with ❤️ for a magical Christmas</p>
             </footer>
 
             {/* MODALS */}
 
-            {/* 1. Modal Gửi Quà (SendGiftModal) */}
+            {/* 1. Modal Gửi Quà */}
             <SendGiftModal
                 isOpen={showSendGift}
                 recipientName={ownerName}
@@ -843,7 +749,7 @@ export default function TreeDetailPage() {
                 onSubmit={handleSendGift}
             />
 
-            {/* 2. Modal Đổi Tên / Phong Cách Cây (EditTreeModal) */}
+            {/* 2. Modal Đổi Tên / Phong Cách Cây */}
             {isOwner && (
                 <EditTreeModal
                     isOpen={showEditTree}
@@ -892,23 +798,15 @@ export default function TreeDetailPage() {
                 </div>
             )}
 
-            {/* 5. Modal Xuất Ảnh Thiệp Cây Thông (TreeImageExportModal) */}
-            {tree && (
-                <TreeImageExportModal
-                    isOpen={showExportModal}
-                    tree={tree}
-                    visibleGifts={visibleGifts}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onClose={() => setShowExportModal(false)}
-                />
-            )}
-
-            {/* FOOTER */}
-            <footer className="relative z-10 mt-8 border-t border-yellow-400/10 bg-black/20 px-4 py-5 text-center text-xs text-white/50 backdrop-blur-sm md:text-sm">
-                <p>© {tree.year ?? new Date().getFullYear()} Christmas Wishes</p>
-                <p className="mt-1 text-yellow-100/40">Made with ❤️ for a magical Christmas</p>
-            </footer>
+            {/* 5. Modal Xuất Ảnh Thiệp Cây Thông */}
+            <TreeImageExportModal
+                isOpen={showExportModal}
+                tree={tree}
+                visibleGifts={visibleGifts}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onClose={() => setShowExportModal(false)}
+            />
         </main>
     )
 }

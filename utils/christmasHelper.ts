@@ -211,3 +211,38 @@ export const parseJwt = (token: string): unknown | null => {
         return null;
     }
 };
+
+/**
+ * Định dạng số lượng bông tuyết gọn gàng theo chuẩn tiếng Việt.
+ * Ví dụ: 1500 -> 1K5, 1200000 -> 1Tr2, 1500000000 -> 1Tỷ5.
+ */
+export const formatSnowflakes = (amount: number): string => {
+    if (!Number.isFinite(amount)) {
+        return "0";
+    }
+
+    const rounded = Math.trunc(amount);
+    if (rounded < 0) {
+        return rounded.toLocaleString("vi-VN");
+    }
+
+    if (rounded >= 1_000_000_000) {
+        const billions = Math.floor(rounded / 1_000_000_000);
+        const remainder = Math.floor((rounded % 1_000_000_000) / 100_000_000);
+        return remainder > 0 ? `${billions}Tỷ${remainder}` : `${billions}Tỷ`;
+    }
+
+    if (rounded >= 1_000_000) {
+        const millions = Math.floor(rounded / 1_000_000);
+        const remainder = Math.floor((rounded % 1_000_000) / 100_000);
+        return remainder > 0 ? `${millions}Tr${remainder}` : `${millions}Tr`;
+    }
+
+    if (rounded >= 1_000) {
+        const thousands = Math.floor(rounded / 1_000);
+        const remainder = Math.floor((rounded % 1_000) / 100);
+        return remainder > 0 ? `${thousands}K${remainder}` : `${thousands}K`;
+    }
+
+    return rounded.toString();
+};

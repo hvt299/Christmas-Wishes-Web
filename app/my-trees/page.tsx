@@ -3,25 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import {
-    TreePine,
-    Snowflake,
-    Sparkles,
-    ArrowLeft,
-    LogOut,
-    Plus,
-    Calendar,
-    Gift,
-    Loader2,
-    AlertCircle,
-    Check,
-    ChevronRight,
-    Trees,
-    X,
-    Pencil,
-    Eye,
-    UserRound,
-} from 'lucide-react'
+import { TreePine, Snowflake, Sparkles, ArrowLeft, LogOut, Plus, Calendar, Gift, Loader2, AlertCircle, Check, ChevronRight, Trees, X, Pencil, Eye, UserRound } from 'lucide-react'
 import api from '@/lib/api'
 import { getVietnamDateParts, canCreateTree } from '@/utils/christmasHelper'
 import { getValidAuthToken, clearAuthData } from '@/utils/auth'
@@ -443,52 +425,47 @@ export default function MyTreesPage() {
             </header>
 
             {/* MAIN */}
-            <div className="relative mx-auto w-full max-w-7xl grow px-4 pb-12 pt-16 sm:px-6 sm:pt-20">
+            <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-12 pt-20 sm:px-6 sm:pt-24">
                 {/* HEADING - Gọn gàng, tinh tế & đồng bộ với các trang game */}
-                <div className="mb-4 text-center">
-                    <div className="mb-1 flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-yellow-200 sm:text-xs">
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>Mùa yêu thương</span>
-                        <Sparkles className="h-3.5 w-3.5" />
-                    </div>
-                    <h1 className="font-serif text-2xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
+                <div className="mb-5 text-center">
+                    <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
                         Không Gian Giáng Sinh Của Tôi
                     </h1>
-                    <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-red-100/75 sm:text-sm">
+                    <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-red-100/75 sm:text-sm">
                         Quản lý cây thông Giáng Sinh và những món quà bí mật, lời chúc ấm áp bạn đã gửi trao đến bạn bè.
                     </p>
                     <div className="mx-auto mt-2.5 h-px w-28 bg-linear-to-r from-transparent via-yellow-400/70 to-transparent" />
                 </div>
 
-                {/* SUMMARY METRICS — Scaled & Compact */}
-                <div className="mx-auto mb-4 grid max-w-5xl grid-cols-3 gap-2 sm:gap-3">
-                    <div className={`${sectionClass} flex items-center gap-2.5 p-3 sm:gap-3.5 sm:p-4`}>
-                        <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-green-300/20 bg-green-400/10 text-green-200">
+                {/* SUMMARY METRICS — Responsive trên mọi thiết bị */}
+                <div className="mx-auto mb-5 grid max-w-5xl grid-cols-3 gap-2 sm:gap-3">
+                    <div className={`${sectionClass} flex flex-col items-center gap-1.5 p-2.5 text-center sm:flex-row sm:items-center sm:gap-3.5 sm:p-4 sm:text-left`}>
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-green-300/20 bg-green-400/10 text-green-200 sm:h-10 sm:w-10">
                             <Trees className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-[11px] sm:text-xs text-white/50 truncate">Cây của tôi</p>
-                            <p className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-green-200">{trees.length}</p>
+                            <p className="text-[10px] leading-tight text-white/60 sm:text-xs">Cây của tôi</p>
+                            <p className="mt-0.5 font-serif text-base font-bold text-green-200 sm:text-xl md:text-2xl">{trees.length}</p>
                         </div>
                     </div>
 
-                    <div className={`${sectionClass} flex items-center gap-2.5 p-3 sm:gap-3.5 sm:p-4`}>
-                        <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-amber-300/20 bg-amber-400/10 text-amber-200">
+                    <div className={`${sectionClass} flex flex-col items-center gap-1.5 p-2.5 text-center sm:flex-row sm:items-center sm:gap-3.5 sm:p-4 sm:text-left`}>
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-300/20 bg-amber-400/10 text-amber-200 sm:h-10 sm:w-10">
                             <Gift className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-[11px] sm:text-xs text-white/50 truncate">Quà đã gửi</p>
-                            <p className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-amber-200">{sentGifts.length}</p>
+                            <p className="text-[10px] leading-tight text-white/60 sm:text-xs">Quà đã gửi</p>
+                            <p className="mt-0.5 font-serif text-base font-bold text-amber-200 sm:text-xl md:text-2xl">{sentGifts.length}</p>
                         </div>
                     </div>
 
-                    <div className={`${sectionClass} flex items-center gap-2.5 p-3 sm:gap-3.5 sm:p-4`}>
-                        <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-yellow-300/20 bg-yellow-400/10 text-yellow-300">
+                    <div className={`${sectionClass} flex flex-col items-center gap-1.5 p-2.5 text-center sm:flex-row sm:items-center sm:gap-3.5 sm:p-4 sm:text-left`}>
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-yellow-300/20 bg-yellow-400/10 text-yellow-300 sm:h-10 sm:w-10">
                             <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-[11px] sm:text-xs text-white/50 truncate">Mùa Giáng Sinh</p>
-                            <p className="font-serif text-lg sm:text-xl md:text-2xl font-bold text-yellow-300">{currentYear ?? '—'}</p>
+                            <p className="text-[10px] leading-tight text-white/60 sm:text-xs">Mùa Giáng Sinh</p>
+                            <p className="mt-0.5 font-serif text-base font-bold text-yellow-300 sm:text-xl md:text-2xl">{currentYear ?? '—'}</p>
                         </div>
                     </div>
                 </div>
@@ -538,8 +515,8 @@ export default function MyTreesPage() {
                 {/* TAB CONTENT: MY TREES */}
                 {activeTab === 'trees' && (
                     <>
-                        {/* CREATE CURRENT YEAR TREE BANNER */}
-                        {canCreateCurrentTree && (
+                        {/* CREATE CURRENT YEAR TREE BANNER (chỉ hiện khi đã có cây ở các năm trước để tránh trùng nút ở màn hình trống) */}
+                        {canCreateCurrentTree && sortedTrees.length > 0 && (
                             <section className={`${sectionClass} mx-auto mb-5 max-w-5xl overflow-hidden`}>
                                 <div className="h-1 w-full bg-linear-to-r from-transparent via-green-300 to-transparent" />
                                 <div className="flex flex-col items-center gap-3.5 p-4 text-center sm:p-5 md:flex-row md:text-left">

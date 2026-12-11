@@ -172,7 +172,7 @@ export default function SnowflakeGamePage() {
       />
 
       {/* 3. Main Content Container */}
-      <div className="relative mx-auto w-full max-w-7xl grow px-4 pb-12 pt-16 sm:px-6 sm:pt-20">
+      <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-12 pt-20 sm:px-6 sm:pt-24">
         {/* Test banner if active */}
         {DEBUG_TEST_MODE && (
           <div className="mx-auto mb-4 flex max-w-4xl items-center justify-between gap-3 rounded-2xl border border-yellow-400/40 bg-yellow-500/10 px-4 py-2 text-xs text-yellow-200 backdrop-blur-md">
@@ -187,12 +187,7 @@ export default function SnowflakeGamePage() {
 
         {/* HEADING SECTION — Compact & Responsive */}
         <div className="mb-4 text-center">
-          <div className="mb-1 flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-yellow-200 sm:text-xs">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Mùa Lễ Hội Giáng Sinh</span>
-            <Sparkles className="h-3.5 w-3.5" />
-          </div>
-          <h1 className="font-serif text-2xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
+          <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
             Săn Bông Tuyết Rơi
           </h1>
           <p className="mx-auto mt-1 max-w-md text-xs text-red-100/70 sm:text-sm">

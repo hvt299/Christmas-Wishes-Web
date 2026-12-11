@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react'
 import { Snowflake } from 'lucide-react'
 import { useGameStore } from '@/store/useGameStore'
+import { formatSnowflakes } from '@/utils/christmasHelper'
 
 interface Props {
     className?: string
@@ -39,11 +40,11 @@ export function SnowflakeBalance({ className = '', showLabel = false }: Props) {
     return (
         <span
             title={`${displaySnowflakes.toLocaleString('vi-VN')} Bông Tuyết`}
-            className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-blue-300/25 bg-blue-500/15 px-2 py-0.5 sm:px-2.5 sm:py-1 text-blue-200 transition-colors ${className}`}
+            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-blue-300/25 bg-blue-500/15 px-2 py-0.5 text-blue-200 transition-colors sm:gap-1.5 sm:px-2.5 sm:py-1 ${className}`}
         >
-            <Snowflake className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-blue-300" aria-hidden="true" />
-            <span className="text-xs sm:text-sm font-bold tabular-nums">
-                {displaySnowflakes >= 10000 ? `${(displaySnowflakes / 1000).toFixed(1)}k` : displaySnowflakes.toLocaleString('vi-VN')}
+            <Snowflake className="h-3.5 w-3.5 shrink-0 text-blue-300 sm:h-4 sm:w-4" aria-hidden="true" />
+            <span className="text-xs font-bold tabular-nums sm:text-sm">
+                {formatSnowflakes(displaySnowflakes)}
             </span>
             {showLabel && <span className="text-xs text-blue-300/70">❄️</span>}
         </span>

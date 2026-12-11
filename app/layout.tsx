@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Dancing_Script } from "next/font/google";
+import { Inter, Playfair_Display, Dancing_Script, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import MusicPlayer from "@/components/MusicPlayer";
 import SnowfallBackground from "@/components/SnowfallBackground";
@@ -11,10 +11,23 @@ const inter = Inter({
   display: "swap",
 });
 
+const playfair = Playfair_Display({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
 const dancingScript = Dancing_Script({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "700"],
   variable: "--font-dancing",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin", "vietnamese"],
+  weight: ["600", "700", "800"],
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -32,7 +45,9 @@ export default function RootLayout({
 
   return (
     <html lang="vi">
-      <body className={`${inter.variable} ${dancingScript.variable}`}>
+      <body
+        className={`${inter.variable} ${playfair.variable} ${dancingScript.variable} ${jetbrainsMono.variable} font-sans`}
+      >
         <GoogleOAuthProvider clientId={googleClientId}>
           <SnowfallBackground />
           {children}

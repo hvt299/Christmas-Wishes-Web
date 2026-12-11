@@ -198,9 +198,13 @@ export default function Home() {
                     Giáng Sinh
                   </h1>
 
-                  <p className="mt-1 font-serif text-2xl font-bold tracking-[0.3em] text-transparent bg-linear-to-b from-yellow-100 via-yellow-300 to-amber-500 bg-clip-text drop-shadow-[0_3px_8px_rgba(234,179,8,0.4)] md:text-3xl">
-                    {currentYear ?? '••••'}
-                  </p>
+                  <div className="mt-1.5 flex items-center justify-center gap-3">
+                    <span className="h-px w-8 bg-linear-to-r from-transparent to-yellow-300/60" />
+                    <p className="font-mono text-2xl font-bold tracking-[0.2em] tabular-nums text-white/95 drop-shadow-[0_3px_10px_rgba(0,0,0,0.6)] md:text-3xl">
+                      {currentYear ?? "••••"}
+                    </p>
+                    <span className="h-px w-8 bg-linear-to-l from-transparent to-yellow-300/60" />
+                  </div>
                 </div>
 
                 <div className="mt-3 sm:mt-4 w-full max-w-md rounded-3xl border border-yellow-400/25 bg-black/25 px-3 py-4 shadow-2xl backdrop-blur-sm sm:px-4 md:py-5">
@@ -229,40 +233,35 @@ export default function Home() {
 
               <Link
                 href="/my-trees"
-                className={`group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-green-300 ${
-                  !isDecember ? 'cursor-not-allowed' : ''
-                }`}
+                className={`group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-green-300 ${!isDecember ? 'cursor-not-allowed' : ''
+                  }`}
               >
                 <div
-                  className={`flex items-center gap-3 rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md transition duration-300 ${
-                    isDecember
-                      ? 'border-2 border-green-400/40 bg-linear-to-r from-green-900/90 to-green-950/90 hover:-translate-y-1 hover:border-green-300 hover:shadow-[0_10px_30px_rgba(34,197,94,0.15)]'
-                      : 'border border-white/10 bg-black/40 hover:border-white/20'
-                  }`}
+                  className={`flex items-center gap-3 rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md transition duration-300 ${isDecember
+                    ? 'border-2 border-green-400/40 bg-linear-to-r from-green-900/90 to-green-950/90 hover:-translate-y-1 hover:border-green-300 hover:shadow-[0_10px_30px_rgba(34,197,94,0.15)]'
+                    : 'border border-white/10 bg-black/40 hover:border-white/20'
+                    }`}
                 >
                   <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-green-300/20 bg-green-400/10 text-green-300 transition-all duration-300 ${
-                      isDecember
-                        ? 'group-hover:scale-110'
-                        : 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110'
-                    }`}
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-green-300/20 bg-green-400/10 text-green-300 transition-all duration-300 ${isDecember
+                      ? 'group-hover:scale-110'
+                      : 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110'
+                      }`}
                   >
                     <TreePine className="h-7 w-7" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <h2
-                      className={`font-serif text-lg font-bold transition-colors ${
-                        isDecember ? 'text-green-300' : 'text-white/70'
-                      }`}
+                      className={`font-serif text-lg font-bold transition-colors ${isDecember ? 'text-green-300' : 'text-white/70'
+                        }`}
                     >
                       Cây của tôi
                     </h2>
                     <p className="mt-0.5 text-xs leading-relaxed text-white/50">Cây quà và kỷ niệm mỗi mùa</p>
                   </div>
                   <span
-                    className={`text-lg transition group-hover:translate-x-1 ${
-                      isDecember ? 'text-green-300' : 'text-white/40'
-                    }`}
+                    className={`text-lg transition group-hover:translate-x-1 ${isDecember ? 'text-green-300' : 'text-white/40'
+                      }`}
                   >
                     →
                   </span>
@@ -271,40 +270,35 @@ export default function Home() {
 
               <Link
                 href="/snowflake-game"
-                className={`group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-sky-200 ${
-                  !isDecember ? 'cursor-not-allowed' : ''
-                }`}
+                className={`group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-sky-200 ${!isDecember ? 'cursor-not-allowed' : ''
+                  }`}
               >
                 <div
-                  className={`flex items-center gap-3 rounded-2xl p-3.5 shadow-lg backdrop-blur-md transition duration-300 ${
-                    isDecember
-                      ? 'border border-sky-200/20 bg-linear-to-r from-slate-900/90 to-slate-800/90 hover:-translate-y-0.5 hover:border-sky-200/50 hover:shadow-[0_8px_24px_rgba(125,211,252,0.08)]'
-                      : 'border border-white/10 bg-black/40 hover:border-white/20'
-                  }`}
+                  className={`flex items-center gap-3 rounded-2xl p-3.5 shadow-lg backdrop-blur-md transition duration-300 ${isDecember
+                    ? 'border border-sky-200/20 bg-linear-to-r from-slate-900/90 to-slate-800/90 hover:-translate-y-0.5 hover:border-sky-200/50 hover:shadow-[0_8px_24px_rgba(125,211,252,0.08)]'
+                    : 'border border-white/10 bg-black/40 hover:border-white/20'
+                    }`}
                 >
                   <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-200/15 bg-sky-300/10 text-sky-200 transition-all duration-300 ${
-                      isDecember
-                        ? 'group-hover:scale-110'
-                        : 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110'
-                    }`}
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-200/15 bg-sky-300/10 text-sky-200 transition-all duration-300 ${isDecember
+                      ? 'group-hover:scale-110'
+                      : 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110'
+                      }`}
                   >
                     <Snowflake className="h-6 w-6" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <h2
-                      className={`font-serif text-base font-bold transition-colors ${
-                        isDecember ? 'text-sky-200' : 'text-white/70'
-                      }`}
+                      className={`font-serif text-base font-bold transition-colors ${isDecember ? 'text-sky-200' : 'text-white/70'
+                        }`}
                     >
                       Săn Bông Tuyết
                     </h2>
                     <p className="mt-0.5 text-xs leading-relaxed text-white/50">Vui chơi cùng mùa tuyết trắng</p>
                   </div>
                   <span
-                    className={`text-sm transition group-hover:translate-x-1 ${
-                      isDecember ? 'text-sky-200' : 'text-white/40'
-                    }`}
+                    className={`text-sm transition group-hover:translate-x-1 ${isDecember ? 'text-sky-200' : 'text-white/40'
+                      }`}
                   >
                     →
                   </span>
@@ -313,47 +307,41 @@ export default function Home() {
 
               <Link
                 href="/mini-games"
-                className={`group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${
-                  !isDecember ? 'cursor-not-allowed' : ''
-                }`}
+                className={`group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${!isDecember ? 'cursor-not-allowed' : ''
+                  }`}
               >
                 <div
-                  className={`relative overflow-hidden rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md transition duration-300 ${
-                    isDecember
-                      ? 'border border-yellow-400/30 bg-linear-to-br from-red-900/95 via-red-950/95 to-red-950 hover:-translate-y-1 hover:border-yellow-400/60 hover:shadow-[0_10px_30px_rgba(234,179,8,0.12)]'
-                      : 'border border-white/10 bg-black/40 hover:border-white/20'
-                  }`}
+                  className={`relative overflow-hidden rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md transition duration-300 ${isDecember
+                    ? 'border border-yellow-400/30 bg-linear-to-br from-red-900/95 via-red-950/95 to-red-950 hover:-translate-y-1 hover:border-yellow-400/60 hover:shadow-[0_10px_30px_rgba(234,179,8,0.12)]'
+                    : 'border border-white/10 bg-black/40 hover:border-white/20'
+                    }`}
                 >
                   <div
-                    className={`pointer-events-none absolute -right-3 -top-4 text-6xl opacity-10 transition group-hover:rotate-12 ${
-                      isDecember ? '' : 'grayscale group-hover:grayscale-0'
-                    }`}
+                    className={`pointer-events-none absolute -right-3 -top-4 text-6xl opacity-10 transition group-hover:rotate-12 ${isDecember ? '' : 'grayscale group-hover:grayscale-0'
+                      }`}
                   >
                     🎮
                   </div>
                   <div className="relative flex items-start gap-3">
                     <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-yellow-300/20 bg-yellow-400/10 text-yellow-300 transition-all duration-300 ${
-                        isDecember
-                          ? 'group-hover:scale-110'
-                          : 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110'
-                      }`}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-yellow-300/20 bg-yellow-400/10 text-yellow-300 transition-all duration-300 ${isDecember
+                        ? 'group-hover:scale-110'
+                        : 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110'
+                        }`}
                     >
                       <Gamepad2 className="h-6 w-6" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h2
-                        className={`font-serif text-lg font-bold transition-colors ${
-                          isDecember ? 'text-yellow-300' : 'text-white/70'
-                        }`}
+                        className={`font-serif text-lg font-bold transition-colors ${isDecember ? 'text-yellow-300' : 'text-white/70'
+                          }`}
                       >
                         Mini Games
                       </h2>
                       <p className="mt-0.5 text-xs leading-relaxed text-white/50">Cùng chơi, cùng đón mùa đông</p>
                       <p
-                        className={`mt-2.5 text-xs font-bold transition ${
-                          isDecember ? 'text-yellow-200 group-hover:text-yellow-100' : 'text-white/60 group-hover:text-white/80'
-                        }`}
+                        className={`mt-2.5 text-xs font-bold transition ${isDecember ? 'text-yellow-200 group-hover:text-yellow-100' : 'text-white/60 group-hover:text-white/80'
+                          }`}
                       >
                         Khám phá trò chơi →
                       </p>

@@ -1,16 +1,7 @@
 'use client'
 
 import { useEffect, useState, type FormEvent } from 'react'
-import {
-    AlertCircle,
-    CheckCircle2,
-    Gift,
-    Heart,
-    Send,
-    Sparkles,
-    X,
-    Palette,
-} from 'lucide-react'
+import { AlertCircle, CheckCircle2, Gift, Heart, Send, Sparkles, X, Palette } from 'lucide-react'
 import type { TreeDecorationType } from '@/types/tree-detail.types'
 import TreeDecoration from './TreeDecoration'
 

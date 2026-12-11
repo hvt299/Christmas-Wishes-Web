@@ -2,16 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
-import {
-    CalendarDays,
-    Gift,
-    Heart,
-    Mail,
-    Snowflake,
-    Sparkles,
-    User,
-    X,
-} from 'lucide-react'
+import { CalendarDays, Heart, Mail, Snowflake, Sparkles, X } from 'lucide-react'
 import type { TreeDecorationType, TreeGiftContent, TreeWishContent } from '@/types/tree-detail.types'
 import { TREE_DECORATION_CATALOG } from '@/constants/tree-decorations'
 import { renderDecorationSvg } from './TreeDecoration'
