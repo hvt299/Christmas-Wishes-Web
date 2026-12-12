@@ -1,7 +1,7 @@
 'use client'
 
-// app/mini-games/gift-guess/page.tsx — Đoán Quà Giáng Sinh (Chuẩn my-trees)
-import { useState, useEffect, useRef } from 'react'
+// app/mini-games/gift-guess/page.tsx — Đoán Quà Giáng Sinh (một thẻ cha, vừa khít màn hình)
+import { useState, useEffect } from 'react'
 import { Gamepad2, History, Loader2, Gift, AlertCircle, Volume2, VolumeX, BookOpen } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { GameHeader } from '@/components/games/GameHeader'
@@ -22,6 +22,9 @@ type Tab = 'play' | 'history'
 
 const sectionClass =
   'rounded-3xl border border-amber-200/15 bg-[#071b16]/45 shadow-[0_20px_60px_rgba(0,0,0,0.3)] backdrop-blur-xl'
+
+// Độ rộng thẻ tính theo chiều cao màn hình để lưới hộp quà luôn nằm gọn trong một màn hình desktop
+const cardWidthClass = 'max-w-[clamp(24rem,calc(100dvh_-_17.5rem),36rem)]'
 
 export default function GiftGuessPage() {
   const [tab, setTab] = useState<Tab>('play')
@@ -46,7 +49,6 @@ export default function GiftGuessPage() {
   // Summary
   const [summary, setSummary] = useState<GiftGuessSummary | null>(null)
   const [showResultModal, setShowResultModal] = useState(false)
-  const gameSectionRef = useRef<HTMLElement | null>(null)
 
   const { snowflakes, setSnowflakes, addTransaction, setGameQuotas } = useGameStore()
 
@@ -99,9 +101,6 @@ export default function GiftGuessPage() {
       setBoxes(initBoxes)
       setIsPlaying(true)
       setIsStarting(false)
-      setTimeout(() => {
-        gameSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }, 100)
       return
     }
 
@@ -123,9 +122,6 @@ export default function GiftGuessPage() {
       }))
       setBoxes(initBoxes)
       setIsPlaying(true)
-      setTimeout(() => {
-        gameSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }, 100)
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } }
       setError(e?.response?.data?.message || 'Không thể bắt đầu ván. Vui lòng thử lại.')
@@ -201,13 +197,13 @@ export default function GiftGuessPage() {
         prev.map((b) =>
           b.index === index
             ? {
-                ...b,
-                isOpened: true,
-                emoji: picked.emoji,
-                label: picked.label,
-                reward: picked.reward,
-                isJackpot: picked.isJackpot,
-              }
+              ...b,
+              isOpened: true,
+              emoji: picked.emoji,
+              label: picked.label,
+              reward: picked.reward,
+              isJackpot: picked.isJackpot,
+            }
             : b,
         ),
       )
@@ -252,13 +248,13 @@ export default function GiftGuessPage() {
         prev.map((b) =>
           b.index === index
             ? {
-                ...b,
-                isOpened: true,
-                emoji: data.tierEmoji,
-                label: data.tierLabel,
-                reward: data.reward,
-                isJackpot: data.isJackpot,
-              }
+              ...b,
+              isOpened: true,
+              emoji: data.tierEmoji,
+              label: data.tierLabel,
+              reward: data.reward,
+              isJackpot: data.isJackpot,
+            }
             : b,
         ),
       )
@@ -294,92 +290,83 @@ export default function GiftGuessPage() {
         backLabel="Sảnh trò chơi"
       />
 
-      <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-12 pt-20 sm:px-6 sm:pt-24">
-        {/* Test banner if active */}
+      <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-6 pt-20 sm:px-6 sm:pt-24 lg:pt-20">
         {DEBUG_TEST_MODE && (
-          <div className="mx-auto mb-4 flex max-w-2xl items-center justify-between gap-3 rounded-2xl border border-yellow-400/40 bg-yellow-500/10 px-4 py-2 text-xs text-yellow-200 backdrop-blur-md">
-            <div className="flex items-center gap-2">
-              <span className="text-base">🛠️</span>
-              <span>
-                <strong>Chế độ test giao diện (DEBUG_TEST_MODE = true):</strong> Mở khóa chơi thử trực tiếp trên trình duyệt. Để tắt, đặt <code className="rounded bg-black/40 px-1 py-0.5 text-yellow-300">DEBUG_TEST_MODE = false</code> trong <code className="rounded bg-black/40 px-1 py-0.5 text-yellow-300">constants/games.ts</code>.
-              </span>
-            </div>
-          </div>
+          <p className="mx-auto mb-3 max-w-lg rounded-full border border-yellow-400/40 bg-yellow-500/10 px-4 py-1.5 text-center text-xs text-yellow-200">
+            🛠️ DEBUG_TEST_MODE đang bật · đặt <code className="text-yellow-300">false</code> trong constants/games.ts để tắt
+          </p>
         )}
 
-        {/* HEADING SECTION — Compact & Responsive */}
-        <div className="mb-4 text-center">
-          <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
-            Đoán Quà Bất Ngờ
-          </h1>
-          <p className="mx-auto mt-1 max-w-md text-xs text-red-100/70 sm:text-sm">
-            Mở hộp quà bí mật Giáng Sinh, nhân bội số phần thưởng và săn Jackpot 2026 ❄️!
-          </p>
-        </div>
+        {/* THẺ CHA DUY NHẤT */}
+        <section className={`${sectionClass} relative mx-auto w-full overflow-hidden ${cardWidthClass}`}>
+          <div className="h-1.5 w-full bg-linear-to-r from-transparent via-amber-300 to-transparent" />
 
-        {/* TAB SWITCHER & CONTROLS */}
-        <div className="mx-auto mb-4 flex max-w-xl flex-wrap items-center justify-between gap-y-2 gap-x-2 px-1">
-          <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-1 backdrop-blur-xl">
-            <button
-              type="button"
-              onClick={() => setTab('play')}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition ${
-                tab === 'play'
-                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                  : 'text-amber-100/70 hover:text-white'
-              }`}
-            >
-              <Gamepad2 className="h-3.5 w-3.5" />
-              <span>Bàn Mở Quà</span>
-            </button>
+          {/* Thanh tiêu đề + điều khiển */}
+          <div className="flex flex-col items-center gap-2.5 border-b border-yellow-200/10 bg-black/20 px-4 py-3 sm:flex-row sm:justify-between">
+            <div className="text-center sm:text-left">
+              <h1 className="font-serif text-lg font-black text-yellow-300 drop-shadow-md sm:text-xl">
+                Đoán Quà Bất Ngờ
+              </h1>
+              <p className="mt-0.5 hidden text-xs text-red-100/70 sm:block">
+                Mở hộp quà bí mật, nhân phần thưởng, săn Jackpot 2026 ❄️!
+              </p>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setTab('history')}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition ${
-                tab === 'history'
-                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                  : 'text-amber-100/70 hover:text-white'
-              }`}
-            >
-              <History className="h-3.5 w-3.5" />
-              <span>Lịch Sử</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setTab('play')}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${tab === 'play'
+                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                    : 'text-amber-100/70 hover:text-white'
+                    }`}
+                >
+                  <Gamepad2 className="h-3.5 w-3.5" />
+                  <span>Mở quà</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTab('history')}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${tab === 'history'
+                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                    : 'text-amber-100/70 hover:text-white'
+                    }`}
+                >
+                  <History className="h-3.5 w-3.5" />
+                  <span>Lịch sử</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsMuted(soundEffects.toggleMute())}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-200/20 bg-black/40 text-amber-200 transition hover:bg-black/60"
+                title={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+              >
+                {isMuted ? <VolumeX className="h-4 w-4 text-red-300" /> : <Volume2 className="h-4 w-4 text-yellow-300" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowRulesModal(true)}
+                className="flex h-8 items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-950/40 px-3 text-xs font-semibold text-yellow-200 transition hover:bg-yellow-900/50"
+                title="Xem luật chơi, gói cược & bảng thưởng"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-yellow-300" />
+                <span>Luật chơi</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setIsMuted(soundEffects.toggleMute())}
-              className="flex items-center gap-1 rounded-full border border-amber-200/20 bg-black/40 px-2.5 py-1.5 text-xs text-amber-200 hover:bg-black/60 transition"
-              title="Bật/Tắt âm thanh tương tác"
-            >
-              {isMuted ? <VolumeX className="h-3.5 w-3.5 text-red-300" /> : <Volume2 className="h-3.5 w-3.5 text-yellow-300" />}
-              <span className="hidden sm:inline">{isMuted ? 'Tắt âm' : 'Âm thanh'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowRulesModal(true)}
-              className="flex items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-950/40 px-3 py-1.5 text-xs font-semibold text-yellow-200 hover:bg-yellow-900/50 transition shadow-sm"
-              title="Xem luật chơi, gói cược & bảng thưởng"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-yellow-300" />
-              <span>Luật chơi & Bảng thưởng</span>
-            </button>
-          </div>
-        </div>
-
-        {/* TAB CONTENT */}
-        <div className="mx-auto max-w-xl">
-          {tab === 'play' ? (
-            <div className="space-y-3">
-              {/* Game Stage Card */}
-              <section ref={gameSectionRef} className={`${sectionClass} relative overflow-hidden p-3.5 sm:p-5`}>
-                <div className="h-1 w-full absolute top-0 left-0 bg-linear-to-r from-transparent via-amber-300 to-transparent" />
-
+          {/* Nội dung */}
+          <div className="p-3 sm:p-4">
+            {tab === 'play' ? (
+              <div>
                 {error && (
-                  <div className="mx-auto mb-4 flex max-w-md items-center justify-center gap-2 rounded-2xl border border-red-300/30 bg-red-950/70 p-2 text-center text-xs text-red-200">
+                  <div className="mx-auto mb-3 flex max-w-md items-center justify-center gap-2 rounded-2xl border border-red-300/30 bg-red-950/70 p-2 text-center text-xs text-red-200">
                     <AlertCircle className="h-4 w-4 shrink-0 text-red-300" />
                     <span>{error}</span>
                   </div>
@@ -387,7 +374,6 @@ export default function GiftGuessPage() {
 
                 {!isPlaying ? (
                   <div className="space-y-4">
-                    {/* Mode selection compact cards */}
                     <div>
                       <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-wider text-yellow-200/70">
                         Chọn cấp độ hộp quà Giáng Sinh
@@ -395,7 +381,6 @@ export default function GiftGuessPage() {
                       <div className="grid grid-cols-3 gap-2">
                         {GIFT_GUESS_MODES.map((modeConfig) => {
                           const isSelected = selectedMode === modeConfig.mode
-                          const hasEnough = snowflakes >= modeConfig.fee || DEBUG_TEST_MODE
 
                           return (
                             <button
@@ -405,26 +390,25 @@ export default function GiftGuessPage() {
                                 soundEffects.playClick()
                                 setSelectedMode(modeConfig.mode)
                               }}
-                              className={`flex flex-col items-center justify-center rounded-2xl border p-2.5 transition duration-300 ${
-                                isSelected
-                                  ? 'border-yellow-400/80 bg-linear-to-b from-yellow-500/25 to-amber-900/40 text-yellow-100 shadow-[0_0_20px_rgba(250,204,21,0.25)] scale-[1.02]'
-                                  : 'border-white/10 bg-black/25 text-white/50 hover:border-white/20'
-                              }`}
+                              className={`flex flex-col items-center justify-center rounded-2xl border p-2.5 transition duration-300 ${isSelected
+                                ? 'scale-[1.02] border-yellow-400/80 bg-linear-to-b from-yellow-500/25 to-amber-900/40 text-yellow-100 shadow-[0_0_20px_rgba(250,204,21,0.25)]'
+                                : 'border-white/10 bg-black/25 text-white/50 hover:border-white/20'
+                                }`}
                             >
                               <span className="text-2xl sm:text-3xl">
                                 {modeConfig.mode === 'small'
                                   ? '🎁'
                                   : modeConfig.mode === 'medium'
-                                  ? '🎀'
-                                  : '👑'}
+                                    ? '🎀'
+                                    : '👑'}
                               </span>
-                              <span className="mt-1 font-serif text-sm sm:text-base font-bold text-white">
+                              <span className="mt-1 font-serif text-sm font-bold text-white sm:text-base">
                                 {modeConfig.label}
                               </span>
-                              <span className="font-serif text-sm sm:text-base font-black text-yellow-300">
+                              <span className="font-serif text-sm font-black text-yellow-300 sm:text-base">
                                 {modeConfig.fee} ❄️
                               </span>
-                              <span className="text-[10px] text-white/50 mt-0.5">
+                              <span className="mt-0.5 text-[10px] text-white/50">
                                 {modeConfig.boxCount} hộp · mở {modeConfig.openLimit}
                               </span>
                             </button>
@@ -433,7 +417,6 @@ export default function GiftGuessPage() {
                       </div>
                     </div>
 
-                    {/* Start Game Action */}
                     <div className="flex flex-col items-center justify-center gap-1.5 pt-1 text-center">
                       <button
                         type="button"
@@ -442,7 +425,7 @@ export default function GiftGuessPage() {
                           soundEffects.playClick()
                           handleStartGame()
                         }}
-                        className="inline-flex items-center justify-center gap-2 rounded-full border border-yellow-400/50 bg-linear-to-r from-yellow-500 to-amber-400 px-8 py-2.5 text-sm sm:text-base font-bold text-red-950 shadow-xl transition hover:scale-105 hover:from-yellow-400 hover:to-yellow-300 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                        className="inline-flex items-center justify-center gap-2 rounded-full border border-yellow-400/50 bg-linear-to-r from-yellow-500 to-amber-400 px-8 py-2.5 text-sm font-bold text-red-950 shadow-xl transition hover:scale-105 hover:from-yellow-400 hover:to-yellow-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
                       >
                         {isStarting ? (
                           <span className="flex items-center gap-2">
@@ -475,23 +458,19 @@ export default function GiftGuessPage() {
                     onOpenBox={handleOpenBox}
                   />
                 )}
-              </section>
-            </div>
-          ) : (
-            <section className={`${sectionClass} p-5 sm:p-6`}>
-              <div className="h-1 w-full absolute top-0 left-0 bg-linear-to-r from-transparent via-amber-300 to-transparent" />
-              <div className="mb-4">
-                <h3 className="font-serif text-lg font-bold text-yellow-200">
-                  Lịch Sử Đoán Quà Giáng Sinh
-                </h3>
-                <p className="text-xs text-red-100/60">
+              </div>
+            ) : (
+              <div>
+                <p className="mb-3 text-xs text-red-100/60">
                   Nhật ký các lượt mở hộp quà may mắn và số bông tuyết nhận được.
                 </p>
+                <div className="max-h-[calc(100dvh-16rem)] min-h-64 overflow-y-auto pr-1">
+                  <LedgerList game="gift-guess" />
+                </div>
               </div>
-              <LedgerList game="gift-guess" />
-            </section>
-          )}
-        </div>
+            )}
+          </div>
+        </section>
       </div>
 
       {/* Result Modal */}
@@ -503,7 +482,7 @@ export default function GiftGuessPage() {
           isRecord={summary.hasJackpot}
           recordLabel="🏆 CHÚC MỪNG BẠN MỞ TRÚNG JACKPOT!"
           extra={
-            <div className="rounded-2xl border border-white/10 bg-black/40 p-4 text-xs space-y-2">
+            <div className="space-y-2 rounded-2xl border border-white/10 bg-black/40 p-4 text-xs">
               <div className="flex justify-between text-white/70">
                 <span>Phí tham gia ván:</span>
                 <span className="font-bold text-white">−{summary.fee} ❄️</span>
@@ -512,7 +491,7 @@ export default function GiftGuessPage() {
                 <span>Tổng thưởng mở được:</span>
                 <span className="font-bold text-green-300">+{summary.totalEarned} ❄️</span>
               </div>
-              <div className="flex justify-between border-t border-white/10 pt-2 font-bold text-sm">
+              <div className="flex justify-between border-t border-white/10 pt-2 text-sm font-bold">
                 <span>Lãi / Lỗ ròng:</span>
                 <span className={summary.netResult >= 0 ? 'text-green-300' : 'text-red-400'}>
                   {summary.netResult >= 0 ? `+${summary.netResult}` : summary.netResult} ❄️
@@ -529,7 +508,6 @@ export default function GiftGuessPage() {
         />
       )}
 
-      {/* Game Rules Modal */}
       <GameRulesModal
         isOpen={showRulesModal}
         defaultGame="gift-guess"

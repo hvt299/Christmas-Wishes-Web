@@ -155,8 +155,8 @@ export default function MiniGamesPage() {
                 type="button"
                 onClick={() => setTab('games')}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${tab === 'games'
-                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                    : 'text-amber-100/70 hover:text-white'
+                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                  : 'text-amber-100/70 hover:text-white'
                   }`}
               >
                 <Gamepad2 className="h-3.5 w-3.5" />
@@ -167,8 +167,8 @@ export default function MiniGamesPage() {
                 type="button"
                 onClick={() => setTab('history')}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${tab === 'history'
-                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                    : 'text-amber-100/70 hover:text-white'
+                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                  : 'text-amber-100/70 hover:text-white'
                   }`}
               >
                 <History className="h-3.5 w-3.5" />
@@ -199,8 +199,8 @@ export default function MiniGamesPage() {
                   <article
                     key={game.id}
                     className={`${sectionClass} group relative flex min-w-0 flex-col overflow-hidden transition duration-300 ${isOpen
-                        ? 'hover:-translate-y-1 hover:border-yellow-300/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.35)]'
-                        : 'opacity-75 hover:border-white/20'
+                      ? 'hover:-translate-y-1 hover:border-yellow-300/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.35)]'
+                      : 'opacity-75 hover:border-white/20'
                       }`}
                   >
                     {/* Top accent line */}
@@ -217,8 +217,8 @@ export default function MiniGamesPage() {
                       <div className="mb-4 flex items-start gap-3.5 pr-6">
                         <div
                           className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 shadow-inner text-3xl transition-all duration-300 ${isOpen
-                              ? 'group-hover:scale-110'
-                              : 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110'
+                            ? 'group-hover:scale-110'
+                            : 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110'
                             } ${game.iconBg}`}
                         >
                           {game.icon}
@@ -269,12 +269,14 @@ export default function MiniGamesPage() {
                             <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
                           </Link>
                         ) : (
-                          <span
-                            aria-disabled="true"
-                            className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-bold text-white/50"
+                          <Link
+                            href={game.href}
+                            className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-bold text-white/50 transition hover:bg-white/10"
                           >
-                            {game.status === 'coming_soon' ? 'Sắp mở' : 'Đã đóng'}
-                          </span>
+                            <span>
+                              {game.status === 'coming_soon' ? 'Sắp mở' : 'Đã đóng'}
+                            </span>
+                          </Link>
                         )}
                       </div>
                     </div>

@@ -1,8 +1,8 @@
 'use client'
 
-// app/mini-games/lucky-wheel/page.tsx — Vòng Quay May Mắn Giáng Sinh (Chuẩn my-trees)
-import { useState, useEffect, useCallback, useRef } from 'react'
-import { Sparkles, Gamepad2, History, RotateCw, Crown, Gift, AlertCircle, Volume2, VolumeX, BookOpen } from 'lucide-react'
+// app/mini-games/lucky-wheel/page.tsx — Vòng Quay May Mắn Giáng Sinh (một thẻ cha, gọn)
+import { useState, useEffect, useCallback } from 'react'
+import { Gamepad2, History, RotateCw, Crown, Gift, AlertCircle, Volume2, VolumeX, BookOpen } from 'lucide-react'
 import { GameHeader } from '@/components/games/GameHeader'
 import { GameFooter } from '@/components/games/GameFooter'
 import { ChristmasAmbientBackground } from '@/components/games/ChristmasAmbientBackground'
@@ -24,7 +24,6 @@ const sectionClass =
   'rounded-3xl border border-amber-200/15 bg-[#071b16]/45 shadow-[0_20px_60px_rgba(0,0,0,0.3)] backdrop-blur-xl'
 
 export default function LuckyWheelPage() {
-  const wheelRef = useRef<HTMLDivElement>(null)
   const [tab, setTab] = useState<Tab>('play')
   const [status, setStatus] = useState<GameStatus>('open')
   const [freeUsed, setFreeUsed] = useState(false)
@@ -42,7 +41,7 @@ export default function LuckyWheelPage() {
   const [showRulesModal, setShowRulesModal] = useState(false)
 
   const { snowflakes, setSnowflakes, addTransaction, setGameQuotas } = useGameStore()
-  const { countdownToMidnight, vnNow } = useGameClock()
+  const { vnNow } = useGameClock()
   const holidayMult = getHolidayDayMultiplier(vnNow)
 
   useEffect(() => {
@@ -76,11 +75,6 @@ export default function LuckyWheelPage() {
     setIsSpinning(true)
     setResultIndex(null)
     setShowResult(false)
-
-    // Tự động cuộn màn hình ngay vị trí vòng quay
-    setTimeout(() => {
-      wheelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }, 100)
 
     if (DEBUG_TEST_MODE) {
       const slots = activeMode === 'vip' ? LUCKY_WHEEL_VIP : LUCKY_WHEEL_FREE
@@ -143,133 +137,132 @@ export default function LuckyWheelPage() {
         backLabel="Sảnh trò chơi"
       />
 
-      <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-12 pt-20 sm:px-6 sm:pt-24">
-        {/* Test banner if active */}
+      <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-6 pt-20 sm:px-6 sm:pt-24 lg:pt-20">
         {DEBUG_TEST_MODE && (
-          <div className="mx-auto mb-4 flex max-w-2xl items-center justify-between gap-3 rounded-2xl border border-yellow-400/40 bg-yellow-500/10 px-4 py-2 text-xs text-yellow-200 backdrop-blur-md">
-            <div className="flex items-center gap-2">
-              <span className="text-base">🛠️</span>
-              <span>
-                <strong>Chế độ test giao diện (DEBUG_TEST_MODE = true):</strong> Quay thử không giới hạn ở cả 2 chế độ Miễn Phí và VIP ngay trên trình duyệt. Để tắt, đặt <code className="rounded bg-black/40 px-1 py-0.5 text-yellow-300">DEBUG_TEST_MODE = false</code> trong <code className="rounded bg-black/40 px-1 py-0.5 text-yellow-300">constants/games.ts</code>.
-              </span>
-            </div>
-          </div>
+          <p className="mx-auto mb-3 max-w-lg rounded-full border border-yellow-400/40 bg-yellow-500/10 px-4 py-1.5 text-center text-xs text-yellow-200">
+            🛠️ DEBUG_TEST_MODE đang bật · quay thử không giới hạn · đặt <code className="text-yellow-300">false</code> trong constants/games.ts để tắt
+          </p>
         )}
 
-        {/* HEADING SECTION — Compact & Responsive */}
-        <div className="mb-4 text-center">
-          <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
-            Vòng Quay May Mắn
-          </h1>
-          <p className="mx-auto mt-1 max-w-md text-xs text-red-100/70 sm:text-sm">
-            Quay bánh xe Giáng Sinh để rinh về những bông tuyết may mắn mỗi ngày!
-          </p>
-        </div>
+        {/* THẺ CHA DUY NHẤT */}
+        <section className={`${sectionClass} relative mx-auto w-full max-w-lg overflow-hidden`}>
+          <div className="h-1.5 w-full bg-linear-to-r from-transparent via-yellow-400 to-transparent" />
 
-        {/* TAB SWITCHER & CONTROLS */}
-        <div className="mx-auto mb-4 flex max-w-xl flex-wrap items-center justify-between gap-y-2 gap-x-2 px-1">
-          <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-1 backdrop-blur-xl">
-            <button
-              type="button"
-              onClick={() => setTab('play')}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition ${
-                tab === 'play'
-                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                  : 'text-amber-100/70 hover:text-white'
-              }`}
-            >
-              <Gamepad2 className="h-3.5 w-3.5" />
-              <span>Bàn Quay Thưởng</span>
-            </button>
+          {/* Thanh tiêu đề + điều khiển */}
+          <div className="flex flex-col items-center gap-2.5 border-b border-yellow-200/10 bg-black/20 px-4 py-3 sm:flex-row sm:justify-between">
+            <div className="text-center sm:text-left">
+              <h1 className="font-serif text-lg font-black text-yellow-300 drop-shadow-md sm:text-xl">
+                Vòng Quay May Mắn
+              </h1>
+              <p className="mt-0.5 hidden text-xs text-red-100/70 sm:block">
+                Quay bánh xe Giáng Sinh, rinh bông tuyết mỗi ngày!
+              </p>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setTab('history')}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition ${
-                tab === 'history'
-                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                  : 'text-amber-100/70 hover:text-white'
-              }`}
-            >
-              <History className="h-3.5 w-3.5" />
-              <span>Lịch Sử</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setTab('play')}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${tab === 'play'
+                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                    : 'text-amber-100/70 hover:text-white'
+                    }`}
+                >
+                  <Gamepad2 className="h-3.5 w-3.5" />
+                  <span>Quay thưởng</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTab('history')}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${tab === 'history'
+                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                    : 'text-amber-100/70 hover:text-white'
+                    }`}
+                >
+                  <History className="h-3.5 w-3.5" />
+                  <span>Lịch sử</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsMuted(soundEffects.toggleMute())}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-200/20 bg-black/40 text-amber-200 transition hover:bg-black/60"
+                title={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+              >
+                {isMuted ? <VolumeX className="h-4 w-4 text-red-300" /> : <Volume2 className="h-4 w-4 text-yellow-300" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowRulesModal(true)}
+                className="flex h-8 items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-950/40 px-3 text-xs font-semibold text-yellow-200 transition hover:bg-yellow-900/50"
+                title="Xem luật chơi & tỷ lệ thưởng"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-yellow-300" />
+                <span>Luật chơi</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setIsMuted(soundEffects.toggleMute())}
-              className="flex items-center gap-1 rounded-full border border-amber-200/20 bg-black/40 px-2.5 py-1.5 text-xs text-amber-200 hover:bg-black/60 transition"
-              title="Bật/Tắt âm thanh tương tác"
-            >
-              {isMuted ? <VolumeX className="h-3.5 w-3.5 text-red-300" /> : <Volume2 className="h-3.5 w-3.5 text-yellow-300" />}
-              <span className="hidden sm:inline">{isMuted ? 'Tắt âm' : 'Âm thanh'}</span>
-            </button>
+          {/* Nội dung */}
+          <div className="p-3 text-center sm:p-4">
+            {tab === 'play' ? (
+              <div>
+                {holidayMult > 1 && (
+                  <div className="mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full border border-yellow-400/40 bg-yellow-400/15 px-3 py-0.5 text-[11px] font-bold text-yellow-300">
+                    ✨ Hôm nay nhân ×{holidayMult} phần thưởng
+                  </div>
+                )}
 
-            <button
-              type="button"
-              onClick={() => setShowRulesModal(true)}
-              className="flex items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-950/40 px-2.5 py-1.5 text-xs font-semibold text-yellow-200 hover:bg-yellow-900/50 transition shadow-sm"
-              title="Xem luật chơi & tỷ lệ thưởng"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-yellow-300" />
-              <span>Luật chơi & Tỷ lệ</span>
-            </button>
-          </div>
-        </div>
-
-        {/* TAB CONTENT */}
-        <div className="mx-auto max-w-xl">
-          {tab === 'play' ? (
-            <div className="space-y-3">
-              {/* Wheel Stage Card — Compact Fitting */}
-              <section ref={wheelRef} className={`${sectionClass} relative overflow-hidden p-4 sm:p-5 text-center`}>
-                <div className="h-1 w-full absolute top-0 left-0 bg-linear-to-r from-transparent via-yellow-400 to-transparent" />
-
-                {/* Mode Selector Pills */}
-                <div className="inline-flex rounded-full border border-white/10 bg-black/40 p-1 mb-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEffects.playClick()
-                      setActiveMode('free')
-                    }}
-                    className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold transition ${
-                      activeMode === 'free'
+                {/* Chọn chế độ */}
+                <div className="block">
+                  <div className="mb-3 inline-flex rounded-full border border-white/10 bg-black/40 p-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEffects.playClick()
+                        setActiveMode('free')
+                      }}
+                      disabled={isSpinning}
+                      className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed sm:text-sm ${activeMode === 'free'
                         ? 'border border-yellow-400/50 bg-linear-to-r from-amber-400 to-yellow-300 text-red-950 shadow-md'
                         : 'text-white/60 hover:text-white'
-                    }`}
-                  >
-                    <Gift className="h-3.5 w-3.5" />
-                    <span>Miễn Phí</span>
-                    <span className="text-[10px] opacity-75">
-                      ({freeUsed && !DEBUG_TEST_MODE ? 'Đã quay' : 'Free'})
-                    </span>
-                  </button>
+                        }`}
+                    >
+                      <Gift className="h-3.5 w-3.5" />
+                      <span>Miễn Phí</span>
+                      <span className="text-[10px] opacity-75">
+                        ({freeUsed && !DEBUG_TEST_MODE ? 'Đã quay' : 'Free'})
+                      </span>
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEffects.playClick()
-                      setActiveMode('vip')
-                    }}
-                    className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold transition ${
-                      activeMode === 'vip'
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEffects.playClick()
+                        setActiveMode('vip')
+                      }}
+                      disabled={isSpinning}
+                      className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed sm:text-sm ${activeMode === 'vip'
                         ? 'border border-yellow-400/50 bg-linear-to-r from-yellow-500 to-amber-400 text-red-950 shadow-md'
                         : 'text-white/60 hover:text-white'
-                    }`}
-                  >
-                    <Crown className="h-3.5 w-3.5" />
-                    <span>Vòng VIP</span>
-                    <span className="text-[10px] font-black text-amber-900 bg-yellow-200/90 rounded-full px-1.5">
-                      {LUCKY_WHEEL_VIP_FEE}❄️
-                    </span>
-                  </button>
+                        }`}
+                    >
+                      <Crown className="h-3.5 w-3.5" />
+                      <span>Vòng VIP</span>
+                      <span className="rounded-full bg-yellow-200/90 px-1.5 text-[10px] font-black text-amber-900">
+                        {LUCKY_WHEEL_VIP_FEE}❄️
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
-                {/* Spinner */}
-                <div className="my-2 flex justify-center">
+                {/* Vòng quay */}
+                <div className="flex justify-center py-1">
                   <WheelSpinner
                     mode={activeMode}
                     isSpinning={isSpinning}
@@ -279,13 +272,13 @@ export default function LuckyWheelPage() {
                 </div>
 
                 {error && (
-                  <div className="mx-auto mb-3 flex max-w-sm items-center justify-center gap-2 rounded-2xl border border-red-300/30 bg-red-950/70 p-2 text-center text-xs text-red-200">
+                  <div className="mx-auto mt-3 flex max-w-sm items-center justify-center gap-2 rounded-2xl border border-red-300/30 bg-red-950/70 p-2 text-center text-xs text-red-200">
                     <AlertCircle className="h-4 w-4 shrink-0 text-red-300" />
                     <span>{error}</span>
                   </div>
                 )}
 
-                {/* Spin CTA Button */}
+                {/* Nút quay */}
                 <div className="mt-3 flex flex-col items-center justify-center gap-1.5">
                   {activeMode === 'free' ? (
                     <button
@@ -295,7 +288,7 @@ export default function LuckyWheelPage() {
                         handleSpin()
                       }}
                       disabled={!canSpinFree || isSpinning}
-                      className="inline-flex items-center justify-center gap-2 rounded-full border border-green-300/50 bg-linear-to-r from-green-700 to-green-600 px-8 py-2.5 text-sm sm:text-base font-bold text-white shadow-xl transition hover:scale-105 hover:from-green-600 hover:to-green-500 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-green-300/50 bg-linear-to-r from-green-700 to-green-600 px-8 py-2.5 text-sm font-bold text-white shadow-xl transition hover:scale-105 hover:from-green-600 hover:to-green-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
                     >
                       <RotateCw className={`h-4 w-4 ${isSpinning ? 'animate-spin' : ''}`} />
                       <span>{freeUsed && !DEBUG_TEST_MODE ? 'Đã quay hôm nay' : 'Quay Miễn Phí Ngay'}</span>
@@ -308,7 +301,7 @@ export default function LuckyWheelPage() {
                         handleSpin()
                       }}
                       disabled={!canSpinVip || isSpinning}
-                      className="inline-flex items-center justify-center gap-2 rounded-full border border-yellow-400/50 bg-linear-to-r from-yellow-500 to-amber-400 px-8 py-2.5 text-sm sm:text-base font-bold text-red-950 shadow-xl transition hover:scale-105 hover:from-yellow-400 hover:to-yellow-300 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-yellow-400/50 bg-linear-to-r from-yellow-500 to-amber-400 px-8 py-2.5 text-sm font-bold text-red-950 shadow-xl transition hover:scale-105 hover:from-yellow-400 hover:to-yellow-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
                     >
                       <Crown className="h-4 w-4" />
                       <span>
@@ -324,23 +317,19 @@ export default function LuckyWheelPage() {
                       : 'Cơ hội nhận tới 550 bông tuyết · Không giới hạn lượt'}
                   </span>
                 </div>
-              </section>
-            </div>
-          ) : (
-            <section className={`${sectionClass} p-5 sm:p-6`}>
-              <div className="h-1 w-full absolute top-0 left-0 bg-linear-to-r from-transparent via-yellow-400 to-transparent" />
-              <div className="mb-4">
-                <h3 className="font-serif text-lg font-bold text-yellow-200">
-                  Lịch Sử Vòng Quay May Mắn
-                </h3>
-                <p className="text-xs text-red-100/60">
+              </div>
+            ) : (
+              <div className="text-left">
+                <p className="mb-3 text-xs text-red-100/60">
                   Danh sách những lần quay Free và VIP của bạn.
                 </p>
+                <div className="max-h-[calc(100dvh-16rem)] min-h-64 overflow-y-auto pr-1">
+                  <LedgerList game="lucky-wheel" />
+                </div>
               </div>
-              <LedgerList game="lucky-wheel" />
-            </section>
-          )}
-        </div>
+            )}
+          </div>
+        </section>
       </div>
 
       {pendingResult && (
@@ -364,17 +353,16 @@ export default function LuckyWheelPage() {
           onPlayAgain={
             canSpinVip && activeMode === 'vip'
               ? () => {
-                  setShowResult(false)
-                  setPendingResult(null)
-                  handleSpin()
-                }
+                setShowResult(false)
+                setPendingResult(null)
+                handleSpin()
+              }
               : undefined
           }
           playAgainLabel={`Quay tiếp (${LUCKY_WHEEL_VIP_FEE} ❄️)`}
         />
       )}
 
-      {/* Game Rules Modal */}
       <GameRulesModal
         isOpen={showRulesModal}
         defaultGame="lucky-wheel"
