@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { AlertCircle, ArrowLeft, Home, RefreshCw, Snowflake, Sparkles } from 'lucide-react'
+import { AlertCircle, Home, RefreshCw, Snowflake, Sparkles } from 'lucide-react'
 
 export default function Error({
     error,

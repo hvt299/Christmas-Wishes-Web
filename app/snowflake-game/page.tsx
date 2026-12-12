@@ -1,13 +1,14 @@
 'use client'
 
-// app/snowflake-game/page.tsx — Săn Bông Tuyết (Bám sát bố cục & thiết kế my-trees)
+// app/snowflake-game/page.tsx — Săn Bông Tuyết (một thẻ cha, khu chơi vừa khít màn hình)
 import { useState, useEffect, useCallback } from 'react'
-import { Sparkles, Gamepad2, History, Snowflake, BookOpen, Volume2, VolumeX } from 'lucide-react'
+import { Gamepad2, History, BookOpen, Volume2, VolumeX } from 'lucide-react'
 import { GameHeader } from '@/components/games/GameHeader'
 import { GameFooter } from '@/components/games/GameFooter'
 import { ChristmasAmbientBackground } from '@/components/games/ChristmasAmbientBackground'
 import { SnowflakeGameArea } from '@/components/games/snowflake/SnowflakeGameArea'
 import { SnowflakeClosedState } from '@/components/games/snowflake/SnowflakeClosedState'
+import { SnowflakeStatsBar } from '@/components/games/snowflake/SnowflakeStatsBar'
 import { LedgerList } from '@/components/games/LedgerList'
 import { GameRulesModal } from '@/components/games/GameRulesModal'
 import { GameResultModal } from '@/components/games/GameResultModal'
@@ -24,10 +25,14 @@ type Tab = 'play' | 'history'
 const sectionClass =
   'rounded-3xl border border-amber-200/15 bg-[#071b16]/45 shadow-[0_20px_60px_rgba(0,0,0,0.3)] backdrop-blur-xl'
 
+// Độ rộng thẻ = độ rộng canvas (tỉ lệ 480:380) tính theo chiều cao màn hình + padding,
+// để toàn bộ khu chơi luôn vừa trong một màn hình desktop.
+const cardWidthClass =
+  'max-w-[clamp(30rem,calc((100dvh_-_19.5rem)*1.263_+_2rem),56rem)]'
+
 export default function SnowflakeGamePage() {
   const [tab, setTab] = useState<Tab>('play')
   const [status, setStatus] = useState<GameStatus>('open')
-  const [quotaUsed, setQuotaUsed] = useState(0)
   const [stats, setStats] = useState({ today: 0, record: 0, season: 0 })
   const [isMuted, setIsMuted] = useState(false)
   const [showRulesModal, setShowRulesModal] = useState(false)
@@ -45,7 +50,6 @@ export default function SnowflakeGamePage() {
         const sf = data.find((g) => g.game === 'snowflake')
         if (sf) {
           setStatus(sf.status as GameStatus)
-          setQuotaUsed(sf.quotaUsed)
 
           const quotaMap: Record<string, { used: number; max: number | null; status: GameStatus }> = {}
           for (const g of data) {
@@ -137,7 +141,6 @@ export default function SnowflakeGamePage() {
       }
       return next
     })
-    setQuotaUsed(1)
     if (!DEBUG_TEST_MODE) {
       setStatus('quota_reached')
     }
@@ -153,133 +156,103 @@ export default function SnowflakeGamePage() {
     DEBUG_TEST_MODE
       ? null
       : status === 'coming_soon'
-      ? 'coming_soon'
-      : status === 'closed'
-      ? 'closed'
-      : status === 'quota_reached'
-      ? 'quota_reached'
-      : null
+        ? 'coming_soon'
+        : status === 'closed'
+          ? 'closed'
+          : status === 'quota_reached'
+            ? 'quota_reached'
+            : null
 
   return (
     <main className="relative flex min-h-screen flex-col overflow-x-hidden bg-red-950 font-sans text-white selection:bg-yellow-400 selection:text-red-950">
-      {/* 1. Ambient Background chuẩn phong cách my-trees */}
       <ChristmasAmbientBackground />
 
-      {/* 2. Top Header tinh gọn với logo, nút quay lại, số bông tuyết và nút đăng xuất */}
       <GameHeader
         backHref="/"
         backLabel="Trang chủ"
       />
 
-      {/* 3. Main Content Container */}
-      <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-12 pt-20 sm:px-6 sm:pt-24">
-        {/* Test banner if active */}
+      <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-6 pt-20 sm:px-6 sm:pt-24 lg:pt-20">
         {DEBUG_TEST_MODE && (
-          <div className="mx-auto mb-4 flex max-w-4xl items-center justify-between gap-3 rounded-2xl border border-yellow-400/40 bg-yellow-500/10 px-4 py-2 text-xs text-yellow-200 backdrop-blur-md">
-            <div className="flex items-center gap-2">
-              <span className="text-base">🛠️</span>
-              <span>
-                <strong>Chế độ test giao diện (DEBUG_TEST_MODE = true):</strong> Mở khóa chơi thử trực tiếp trên trình duyệt. Để tắt chế độ này, vào <code className="rounded bg-black/40 px-1 py-0.5 text-yellow-300">constants/games.ts</code> đổi thành <code className="text-yellow-300">DEBUG_TEST_MODE = false</code>.
-              </span>
-            </div>
-          </div>
+          <p className="mx-auto mb-3 max-w-xl rounded-full border border-yellow-400/40 bg-yellow-500/10 px-4 py-1.5 text-center text-xs text-yellow-200">
+            🛠️ DEBUG_TEST_MODE đang bật · đặt <code className="text-yellow-300">false</code> trong constants/games.ts để tắt
+          </p>
         )}
 
-        {/* HEADING SECTION — Compact & Responsive */}
-        <div className="mb-4 text-center">
-          <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
-            Săn Bông Tuyết Rơi
-          </h1>
-          <p className="mx-auto mt-1 max-w-md text-xs text-red-100/70 sm:text-sm">
-            Hứng bông tuyết pha lê và tuyết vàng lấp lánh, né tránh than đá và bóng tối!
-          </p>
-        </div>
+        {/* THẺ CHA DUY NHẤT */}
+        <section className={`${sectionClass} relative mx-auto w-full overflow-hidden ${cardWidthClass}`}>
+          <div className="h-1.5 w-full bg-linear-to-r from-transparent via-sky-300 to-transparent" />
 
-        {/* TAB SWITCHER & CONTROLS */}
-        <div className="mx-auto mb-4 flex max-w-3xl items-center justify-between gap-2 px-1">
-          <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-1 backdrop-blur-xl">
-            <button
-              type="button"
-              onClick={() => setTab('play')}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition ${
-                tab === 'play'
-                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                  : 'text-amber-100/70 hover:text-white'
-              }`}
-            >
-              <Gamepad2 className="h-3.5 w-3.5" />
-              <span>Khu Săn Tuyết</span>
-            </button>
+          {/* Thanh tiêu đề + điều khiển */}
+          <div className="flex flex-col items-center gap-2.5 border-b border-yellow-200/10 bg-black/20 px-4 py-3 sm:flex-row sm:justify-between">
+            <div className="text-center sm:text-left">
+              <h1 className="font-serif text-lg font-black text-yellow-300 drop-shadow-md sm:text-xl">
+                Săn Bông Tuyết Rơi
+              </h1>
+              <p className="mt-0.5 hidden text-xs text-red-100/70 sm:block">
+                Hứng tuyết pha lê và tuyết vàng, né than đá và bóng tối!
+              </p>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setTab('history')}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition ${
-                tab === 'history'
-                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                  : 'text-amber-100/70 hover:text-white'
-              }`}
-            >
-              <History className="h-3.5 w-3.5" />
-              <span>Lịch Sử</span>
-            </button>
-          </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setTab('play')}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${tab === 'play'
+                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                    : 'text-amber-100/70 hover:text-white'
+                    }`}
+                >
+                  <Gamepad2 className="h-3.5 w-3.5" />
+                  <span>Săn tuyết</span>
+                </button>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsMuted(soundEffects.toggleMute())}
-              className="flex items-center gap-1 rounded-full border border-amber-200/20 bg-black/40 px-3 py-1.5 text-xs text-amber-200 hover:bg-black/60 transition"
-              title="Bật/Tắt âm thanh tương tác"
-            >
-              {isMuted ? <VolumeX className="h-3.5 w-3.5 text-red-300" /> : <Volume2 className="h-3.5 w-3.5 text-yellow-300" />}
-              <span className="hidden sm:inline">{isMuted ? 'Tắt âm' : 'Âm thanh'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowRulesModal(true)}
-              className="flex items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-950/40 px-3.5 py-1.5 text-xs font-semibold text-yellow-200 hover:bg-yellow-900/50 transition shadow-sm"
-              title="Xem luật chơi & tỷ lệ thưởng"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-yellow-300" />
-              <span>Luật chơi</span>
-            </button>
-          </div>
-        </div>
-
-        {/* TAB CONTENT */}
-        <div className="mx-auto max-w-3xl">
-          {tab === 'play' ? (
-            <div className="space-y-3">
-              {/* Compact Metrics Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-yellow-400/20 bg-black/40 px-4 py-2 backdrop-blur-md">
-                <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-yellow-300 font-bold">Thành tích:</span>
-                  {multiplier > 1 && (
-                    <span className="rounded-full border border-yellow-400/40 bg-yellow-400/20 px-2 py-0.2 text-[10px] font-bold text-yellow-300 animate-pulse">
-                      ✨ ×{multiplier} Giáng Sinh
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-full border border-sky-400/25 bg-sky-950/40 px-2.5 py-0.5 text-sky-200">
-                    Hôm nay: <strong className="text-white">{stats.today > 0 ? `+${stats.today}` : stats.today} ❄️</strong>
-                  </span>
-                  <span className="rounded-full border border-amber-400/25 bg-amber-950/40 px-2.5 py-0.5 text-amber-200">
-                    Kỷ lục: <strong className="text-white">{stats.record} ❄️</strong>
-                  </span>
-                  <span className="rounded-full border border-green-400/25 bg-green-950/40 px-2.5 py-0.5 text-green-200">
-                    Tổng mùa: <strong className="text-white">{stats.season} ❄️</strong>
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setTab('history')}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${tab === 'history'
+                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                    : 'text-amber-100/70 hover:text-white'
+                    }`}
+                >
+                  <History className="h-3.5 w-3.5" />
+                  <span>Lịch sử</span>
+                </button>
               </div>
 
-              {/* Game Stage Card — Compact Fitting */}
-              <section className={`${sectionClass} relative overflow-hidden p-3.5 sm:p-5`}>
-                <div className="h-1 w-full absolute top-0 left-0 bg-linear-to-r from-transparent via-sky-300 to-transparent" />
-                <Snowflake className="pointer-events-none absolute right-4 top-4 h-10 w-10 text-yellow-200 opacity-15" />
+              <button
+                type="button"
+                onClick={() => setIsMuted(soundEffects.toggleMute())}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-200/20 bg-black/40 text-amber-200 transition hover:bg-black/60"
+                title={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+              >
+                {isMuted ? <VolumeX className="h-4 w-4 text-red-300" /> : <Volume2 className="h-4 w-4 text-yellow-300" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowRulesModal(true)}
+                className="flex h-8 items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-950/40 px-3 text-xs font-semibold text-yellow-200 transition hover:bg-yellow-900/50"
+                title="Xem luật chơi & tỷ lệ thưởng"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-yellow-300" />
+                <span>Luật chơi</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Nội dung */}
+          <div className="p-3 sm:p-4">
+            {tab === 'play' ? (
+              <div className="space-y-3">
+                <SnowflakeStatsBar
+                  today={stats.today}
+                  record={stats.record}
+                  season={stats.season}
+                  multiplier={multiplier}
+                />
 
                 {isPlayable ? (
                   <SnowflakeGameArea
@@ -290,28 +263,22 @@ export default function SnowflakeGamePage() {
                 ) : closedReason ? (
                   <SnowflakeClosedState state={closedReason} />
                 ) : null}
-              </section>
-            </div>
-          ) : (
-            <section className={`${sectionClass} p-6 sm:p-8`}>
-              <div className="h-1 w-full absolute top-0 left-0 bg-linear-to-r from-transparent via-yellow-300 to-transparent" />
-              <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h3 className="font-serif text-xl font-bold text-yellow-200">
-                    Lịch Sử Săn Tuyết Của Bạn
-                  </h3>
-                  <p className="text-xs text-red-100/60">
-                    Nhật ký các lượt hứng bông tuyết theo ngày của bạn.
-                  </p>
+              </div>
+            ) : (
+              <div>
+                <p className="mb-3 text-xs text-red-100/60">
+                  Nhật ký các lượt hứng bông tuyết theo ngày của bạn.
+                </p>
+                <div className="max-h-[calc(100dvh-17rem)] min-h-64 overflow-y-auto pr-1">
+                  <LedgerList game="snowflake" />
                 </div>
               </div>
-              <LedgerList game="snowflake" />
-            </section>
-          )}
-        </div>
+            )}
+          </div>
+        </section>
       </div>
 
-      {/* Result Modal — hiển thị ở page level, ngoài section khung chơi */}
+      {/* Result Modal — hiển thị ở page level, ngoài thẻ chơi */}
       {snowflakeResult && (
         <GameResultModal
           isOpen={showResultModal}
@@ -343,7 +310,6 @@ export default function SnowflakeGamePage() {
         />
       )}
 
-      {/* Rules Modal */}
       <GameRulesModal
         isOpen={showRulesModal}
         defaultGame="snowflake"

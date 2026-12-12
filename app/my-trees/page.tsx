@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { TreePine, Snowflake, Sparkles, ArrowLeft, LogOut, Plus, Calendar, Gift, Loader2, AlertCircle, Check, ChevronRight, Trees, X, Pencil, Eye, UserRound } from 'lucide-react'
+import { TreePine, Snowflake, Sparkles, Plus, Calendar, Gift, Loader2, AlertCircle, Check, ChevronRight, X, Pencil, Eye, UserRound } from 'lucide-react'
 import api from '@/lib/api'
 import { getVietnamDateParts, canCreateTree } from '@/utils/christmasHelper'
 import { getValidAuthToken, clearAuthData } from '@/utils/auth'
 import EditTreeModal from '@/components/tree-detail/EditTreeModal'
 import { getGiftColorClass, renderDecorationSvg } from '@/components/tree-detail/TreeDecoration'
-import { SnowflakeBalance } from '@/components/games/SnowflakeBalance'
+import { GameHeader } from '@/components/games/GameHeader'
 import type { TreeDecorationType, TreeTheme } from '@/types/tree-detail.types'
 
 type TreeItem = {
@@ -218,11 +218,6 @@ export default function MyTreesPage() {
     const sectionClass = 'rounded-3xl border border-amber-200/15 bg-[#071b16]/45 shadow-[0_20px_60px_rgba(0,0,0,0.3)] backdrop-blur-xl'
     const buttonClass = 'inline-flex items-center justify-center gap-2 rounded-full border border-yellow-300/40 bg-black/25 px-4 py-2.5 text-sm font-semibold text-yellow-100 transition duration-300 hover:border-yellow-300/70 hover:bg-yellow-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 disabled:cursor-not-allowed disabled:opacity-50'
 
-    const handleLogout = () => {
-        clearAuthData()
-        router.replace('/login')
-    }
-
     const handleOpenEditModal = (tree: TreeItem) => {
         setEditingTree(tree)
         setMessage(null)
@@ -401,84 +396,29 @@ export default function MyTreesPage() {
                 <Sparkles className="absolute bottom-[30%] right-[25%] h-6 w-6 text-yellow-300/20" />
             </div>
 
-            {/* HEADER */}
-            <header className="fixed left-0 top-0 z-50 w-full border-b border-yellow-400/20 bg-red-950/40 px-3 py-2 shadow-lg backdrop-blur-xl transition-all sm:px-4 sm:py-2.5 md:px-8 md:py-3">
-                <nav className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 sm:gap-3">
-                    <Link href="/" className="group flex min-w-0 shrink-0 items-center gap-1.5 font-serif text-lg font-bold text-yellow-400 drop-shadow-md transition hover:scale-105 hover:text-yellow-200 sm:gap-2 sm:text-xl md:text-2xl">
-                        <Snowflake className="h-6 w-6 shrink-0 animate-spin text-yellow-300 md:h-7 md:w-7" style={{ animationDuration: '10s' }} />
-                        <span className="hidden sm:inline">Christmas Wishes</span>
-                    </Link>
-
-                    <div className="flex items-center gap-1 rounded-full border border-yellow-400/30 bg-black/40 py-0.5 pl-1 pr-1.5 shadow-xl backdrop-blur-md sm:gap-2 sm:py-1 sm:pl-1.5 sm:pr-2">
-                        <Link href="/" title="Quay lại trang chủ" className="group flex items-center gap-1.5 rounded-full px-2 py-1 text-xs text-white/80 transition hover:bg-yellow-400/10 hover:text-yellow-200 sm:gap-2 sm:px-2.5 sm:text-sm">
-                            <ArrowLeft className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:-translate-x-1 sm:h-4 sm:w-4" />
-                            <span className="hidden xs:inline sm:inline">Trang chủ</span>
-                        </Link>
-                        <div className="h-4 w-px shrink-0 bg-yellow-400/20 sm:h-5" />
-                        <SnowflakeBalance />
-                        <div className="h-4 w-px shrink-0 bg-yellow-400/20 sm:h-5" />
-                        <button type="button" onClick={handleLogout} title="Đăng xuất" aria-label="Đăng xuất" className="shrink-0 rounded-full p-1 text-white/60 transition hover:bg-red-900/40 hover:text-red-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-yellow-400 sm:p-1.5">
-                            <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                        </button>
-                    </div>
-                </nav>
-            </header>
+            {/* HEADER dùng chung với các trang game */}
+            <GameHeader backHref="/" backLabel="Trang chủ" />
 
             {/* MAIN */}
-            <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-12 pt-20 sm:px-6 sm:pt-24">
-                {/* HEADING - Gọn gàng, tinh tế & đồng bộ với các trang game */}
-                <div className="mb-5 text-center">
-                    <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
-                        Không Gian Giáng Sinh Của Tôi
-                    </h1>
-                    <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-red-100/75 sm:text-sm">
-                        Quản lý cây thông Giáng Sinh và những món quà bí mật, lời chúc ấm áp bạn đã gửi trao đến bạn bè.
-                    </p>
-                    <div className="mx-auto mt-2.5 h-px w-28 bg-linear-to-r from-transparent via-yellow-400/70 to-transparent" />
-                </div>
-
-                {/* SUMMARY METRICS — Responsive trên mọi thiết bị */}
-                <div className="mx-auto mb-5 grid max-w-5xl grid-cols-3 gap-2 sm:gap-3">
-                    <div className={`${sectionClass} flex flex-col items-center gap-1.5 p-2.5 text-center sm:flex-row sm:items-center sm:gap-3.5 sm:p-4 sm:text-left`}>
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-green-300/20 bg-green-400/10 text-green-200 sm:h-10 sm:w-10">
-                            <Trees className="h-4 w-4 sm:h-5 sm:w-5" />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-[10px] leading-tight text-white/60 sm:text-xs">Cây của tôi</p>
-                            <p className="mt-0.5 font-serif text-base font-bold text-green-200 sm:text-xl md:text-2xl">{trees.length}</p>
-                        </div>
+            <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-8 pt-20 sm:px-6 sm:pt-24">
+                {/* TOOLBAR: tiêu đề + tab trên một hàng ở desktop */}
+                <div className="mx-auto mb-5 flex max-w-5xl flex-col items-center gap-3 lg:flex-row lg:justify-between">
+                    <div className="text-center lg:text-left">
+                        <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl">
+                            Không Gian Giáng Sinh Của Tôi
+                        </h1>
+                        <p className="mt-1 text-xs text-red-100/75 sm:text-sm">
+                            Mùa Giáng Sinh {currentYear ?? ''} · Quản lý cây thông và những món quà bạn đã gửi.
+                        </p>
                     </div>
 
-                    <div className={`${sectionClass} flex flex-col items-center gap-1.5 p-2.5 text-center sm:flex-row sm:items-center sm:gap-3.5 sm:p-4 sm:text-left`}>
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-300/20 bg-amber-400/10 text-amber-200 sm:h-10 sm:w-10">
-                            <Gift className="h-4 w-4 sm:h-5 sm:w-5" />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-[10px] leading-tight text-white/60 sm:text-xs">Quà đã gửi</p>
-                            <p className="mt-0.5 font-serif text-base font-bold text-amber-200 sm:text-xl md:text-2xl">{sentGifts.length}</p>
-                        </div>
-                    </div>
-
-                    <div className={`${sectionClass} flex flex-col items-center gap-1.5 p-2.5 text-center sm:flex-row sm:items-center sm:gap-3.5 sm:p-4 sm:text-left`}>
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-yellow-300/20 bg-yellow-400/10 text-yellow-300 sm:h-10 sm:w-10">
-                            <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-[10px] leading-tight text-white/60 sm:text-xs">Mùa Giáng Sinh</p>
-                            <p className="mt-0.5 font-serif text-base font-bold text-yellow-300 sm:text-xl md:text-2xl">{currentYear ?? '—'}</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* TAB SWITCHER — Compact */}
-                <div className="mx-auto mb-4 flex max-w-5xl items-center justify-center">
-                    <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-1 backdrop-blur-xl">
+                    <div className="inline-flex shrink-0 rounded-full border border-amber-200/20 bg-black/40 p-1 backdrop-blur-xl">
                         <button
                             type="button"
                             onClick={() => { setActiveTab('trees'); setMessage(null) }}
-                            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${activeTab === 'trees'
-                                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                                    : 'text-amber-100/70 hover:text-white'
+                            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${activeTab === 'trees'
+                                ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                                : 'text-amber-100/70 hover:text-white'
                                 }`}
                         >
                             <TreePine className="h-3.5 w-3.5" />
@@ -488,9 +428,9 @@ export default function MyTreesPage() {
                         <button
                             type="button"
                             onClick={() => { setActiveTab('sent-gifts'); setMessage(null) }}
-                            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${activeTab === 'sent-gifts'
-                                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                                    : 'text-amber-100/70 hover:text-white'
+                            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${activeTab === 'sent-gifts'
+                                ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                                : 'text-amber-100/70 hover:text-white'
                                 }`}
                         >
                             <Gift className="h-3.5 w-3.5" />
@@ -501,7 +441,7 @@ export default function MyTreesPage() {
 
                 {/* MESSAGE */}
                 {message && (
-                    <div role="status" aria-live="polite" className={`mx-auto mb-6 flex max-w-5xl items-start gap-3 rounded-xl border p-4 text-sm shadow-lg backdrop-blur-xl ${message.type === 'success' ? 'border-green-300/25 bg-green-950/60 text-green-100' : 'border-red-300/25 bg-red-950/70 text-red-100'}`}>
+                    <div role="status" aria-live="polite" className={`mx-auto mb-4 flex max-w-5xl items-start gap-3 rounded-xl border p-3 text-sm shadow-lg backdrop-blur-xl ${message.type === 'success' ? 'border-green-300/25 bg-green-950/60 text-green-100' : 'border-red-300/25 bg-red-950/70 text-red-100'}`}>
                         {message.type === 'success'
                             ? <Check className="mt-0.5 h-5 w-5 shrink-0 text-green-300" />
                             : <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-300" />}
@@ -530,7 +470,7 @@ export default function MyTreesPage() {
                                             Bắt đầu một kỷ niệm mới và mời bạn bè gửi những món quà bất ngờ đến cây của bạn.
                                         </p>
                                     </div>
-                                    <button type="button" onClick={() => { setShowCreateForm(true); setMessage(null) }} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-green-300/50 bg-linear-to-r from-green-700 to-green-600 px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:border-green-200 hover:from-green-600 hover:to-green-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300">
+                                    <button type="button" onClick={() => { setShowCreateForm(true); setMessage(null) }} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-green-300/50 bg-linear-to-r from-green-700 to-green-600 px-5 py-2 text-xs font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:border-green-200 hover:from-green-600 hover:to-green-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 sm:text-sm">
                                         <Plus className="h-4 w-4" />
                                         Tạo cây mới
                                     </button>
@@ -540,16 +480,6 @@ export default function MyTreesPage() {
 
                         {/* TREE COLLECTION */}
                         <section className="mx-auto max-w-5xl">
-                            <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                                <div>
-                                    <h2 className="font-serif text-xl font-bold text-yellow-200 sm:text-2xl">Bộ sưu tập cây</h2>
-                                    <p className="mt-1 text-sm text-red-100/60">Những mùa Giáng Sinh được lưu giữ qua năm tháng.</p>
-                                </div>
-                                <p className="text-sm text-white/50">
-                                    Tổng cộng <span className="font-bold text-yellow-300">{trees.length}</span> cây
-                                </p>
-                            </div>
-
                             {sortedTrees.length === 0 ? (
                                 <div className={`${sectionClass} px-4 py-8 text-center sm:px-6 sm:py-12`}>
                                     <div className="relative mx-auto mb-3.5 flex h-16 w-16 items-center justify-center rounded-full border border-yellow-400/30 bg-yellow-400/10 shadow-[0_0_25px_rgba(234,179,8,0.08)]">
@@ -565,7 +495,7 @@ export default function MyTreesPage() {
                                                 : 'Khi bạn có cây Giáng Sinh, chúng sẽ xuất hiện tại đây để lưu giữ kỷ niệm mỗi mùa lễ hội.'}
                                     </p>
                                     {canCreateCurrentTree && (
-                                        <button type="button" onClick={() => setShowCreateForm(true)} className="mt-4 inline-flex items-center justify-center gap-2 rounded-full border border-green-300/50 bg-linear-to-r from-green-700 to-green-600 px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-lg transition hover:scale-[1.03] hover:from-green-600 hover:to-green-500">
+                                        <button type="button" onClick={() => setShowCreateForm(true)} className="mt-4 inline-flex items-center justify-center gap-2 rounded-full border border-green-300/50 bg-linear-to-r from-green-700 to-green-600 px-5 py-2 text-xs font-bold text-white shadow-lg transition hover:scale-[1.03] hover:from-green-600 hover:to-green-500 sm:text-sm">
                                             <Plus className="h-4 w-4" />
                                             Tạo cây đầu tiên
                                         </button>
@@ -579,13 +509,13 @@ export default function MyTreesPage() {
                                         const isActive = tree.status !== 'INACTIVE'
 
                                         return (
-                                            <article key={treeId || `${tree.year}-${tree.name}`} className={`${sectionClass} group relative flex min-w-0 flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-yellow-300/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.35)]`}>
+                                            <article key={treeId || `${tree.year}-${tree.name}`} className={`${sectionClass} ${isCurrentYear ? 'ring-1 ring-green-300/30' : ''} group relative flex min-w-0 flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-yellow-300/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.35)]`}>
                                                 <div className={`h-1 w-full ${tree.theme === 'winter' ? 'bg-linear-to-r from-transparent via-sky-300 to-transparent' : tree.theme === 'aurora' ? 'bg-linear-to-r from-transparent via-green-300 to-transparent' : 'bg-linear-to-r from-transparent via-yellow-300 to-transparent'}`} />
 
-                                                <div className="relative flex flex-1 flex-col p-5">
+                                                <div className="relative flex flex-1 flex-col p-4">
                                                     <Snowflake className="pointer-events-none absolute right-4 top-4 h-7 w-7 text-yellow-200 opacity-20 transition group-hover:opacity-40" />
 
-                                                    <div className="mb-5 flex items-start gap-3 pr-7">
+                                                    <div className="mb-3 flex items-start gap-3 pr-7">
                                                         <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 shadow-inner ${tree.theme === 'winter' ? 'bg-linear-to-br from-sky-400/30 to-sky-950/70 text-sky-100' : tree.theme === 'aurora' ? 'bg-linear-to-br from-green-400/30 to-green-950/70 text-green-100' : 'bg-linear-to-br from-yellow-400/30 to-red-950/70 text-yellow-100'}`}>
                                                             <TreePine className="h-8 w-8 transition duration-300 group-hover:scale-110" />
                                                         </div>
@@ -602,7 +532,7 @@ export default function MyTreesPage() {
 
                                                     <h4 className="mb-2 wrap-break-word font-serif text-lg font-bold text-white">{tree.name}</h4>
 
-                                                    <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-white/45">
+                                                    <div className="mb-4 flex flex-1 flex-wrap content-start items-start gap-2 text-xs text-white/45">
                                                         <span className="inline-flex items-center gap-1.5">
                                                             <Calendar className="h-3.5 w-3.5 text-yellow-200/60" />
                                                             {getTreeDate(tree.createdAt)}
@@ -610,14 +540,6 @@ export default function MyTreesPage() {
                                                         <span className={`rounded-full border px-2 py-0.5 ${isActive ? 'border-green-300/20 bg-green-400/5 text-green-200/80' : 'border-white/10 bg-white/5 text-white/45'}`}>
                                                             {isActive ? 'Đang hoạt động' : 'Đã ngừng hoạt động'}
                                                         </span>
-                                                    </div>
-
-                                                    <div className="mb-5 flex-1 rounded-xl border border-yellow-400/10 bg-black/20 p-4">
-                                                        <p className="text-sm leading-relaxed text-red-50/75">
-                                                            {isCurrentYear
-                                                                ? 'Cây Giáng Sinh của mùa lễ hội hiện tại, sẵn sàng lưu giữ những lời chúc và món quà.'
-                                                                : `Kỷ niệm từ mùa Giáng Sinh năm ${tree.year}, được lưu giữ trong bộ sưu tập của bạn.`}
-                                                        </p>
                                                     </div>
 
                                                     <div className="mt-auto grid grid-cols-2 gap-2 border-t border-yellow-400/10 pt-3">
@@ -660,17 +582,9 @@ export default function MyTreesPage() {
                 {/* TAB CONTENT: SENT GIFTS */}
                 {activeTab === 'sent-gifts' && (
                     <section className="mx-auto max-w-5xl">
-                        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                            <div>
-                                <h2 className="font-serif text-xl font-bold text-amber-200 sm:text-2xl">Món quà bạn đã gửi tới cây bạn bè</h2>
-                                <p className="mt-1 text-sm text-red-100/60">
-                                    Xem lại lời chúc và tinh chỉnh món quà bất cứ lúc nào trước 00:00 ngày 25/12.
-                                </p>
-                            </div>
-                            <p className="text-sm text-white/50">
-                                Tổng cộng <span className="font-bold text-amber-300">{sentGifts.length}</span> món quà
-                            </p>
-                        </div>
+                        <p className="mb-4 text-center text-xs text-red-100/60 sm:text-sm">
+                            Xem lại lời chúc và chỉnh sửa món quà bất cứ lúc nào trước 00:00 ngày 25/12.
+                        </p>
 
                         {sentGifts.length === 0 ? (
                             <div className={`${sectionClass} px-5 py-14 text-center sm:px-8 sm:py-20`}>
@@ -689,7 +603,7 @@ export default function MyTreesPage() {
                                     const giftId = gift._id || gift.id || ''
                                     const receiverName = gift.receiverId?.fullName || 'Bạn bè'
                                     const treeName = gift.treeId?.name || 'Cây Giáng Sinh'
-                                    const treeYear = gift.treeYear || gift.treeId?.year || 2026
+                                    const treeYear = gift.treeYear || gift.treeId?.year || currentYear || ''
                                     const ornamentKey = gift.ornamentType || gift.wish?.decorationType || 'gift_box'
                                     const ornamentInfo = ORNAMENT_CONFIG[ornamentKey] || { label: 'Hộp quà', icon: '🎁' }
                                     const canEdit = Boolean(gift.canEdit)
@@ -727,20 +641,25 @@ export default function MyTreesPage() {
                                                             {receiverName}
                                                         </h3>
                                                         <p className="truncate text-xs text-white/50">
-                                                            {treeName} ({treeYear})
+                                                            {treeName}{treeYear ? ` (${treeYear})` : ''}
                                                         </p>
                                                     </div>
 
-                                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/20 bg-amber-400/10 text-xl shadow-inner" title={ornamentInfo.label}>
-                                                        {ornamentInfo.icon}
+                                                    <div
+                                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/20 bg-amber-400/10 p-1.5 shadow-inner"
+                                                        title={ornamentInfo.label}
+                                                    >
+                                                        <div className="h-7 w-7">
+                                                            {renderDecorationSvg(ornamentKey as TreeDecorationType, getGiftColorClass(gift.theme))}
+                                                        </div>
                                                     </div>
                                                 </div>
 
                                                 {/* Status & Date */}
                                                 <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
                                                     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium ${canEdit
-                                                            ? 'border-amber-300/30 bg-amber-400/10 text-amber-200'
-                                                            : 'border-emerald-300/30 bg-emerald-400/10 text-emerald-200'
+                                                        ? 'border-amber-300/30 bg-amber-400/10 text-amber-200'
+                                                        : 'border-emerald-300/30 bg-emerald-400/10 text-emerald-200'
                                                         }`}>
                                                         {canEdit ? '⏳ Có thể sửa (trước 25/12)' : '✨ Đã mở quà'}
                                                     </span>
@@ -776,14 +695,21 @@ export default function MyTreesPage() {
                                                             <Pencil className="h-3.5 w-3.5 shrink-0" />
                                                             <span>Sửa thiệp</span>
                                                         </button>
-                                                    ) : (
+                                                    ) : gift.treeId?._id ? (
                                                         <Link
-                                                            href={gift.treeId?._id ? `/my-trees/${gift.treeId._id}` : '#'}
+                                                            href={`/my-trees/${gift.treeId._id}`}
                                                             className="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-300/25 bg-emerald-400/5 px-2 py-2 text-xs font-semibold text-emerald-100 transition hover:border-emerald-300/50 hover:bg-emerald-400/10"
                                                         >
                                                             <TreePine className="h-3.5 w-3.5 shrink-0" />
                                                             <span>Tới cây</span>
                                                         </Link>
+                                                    ) : (
+                                                        <span
+                                                            aria-disabled="true"
+                                                            className="inline-flex min-w-0 cursor-not-allowed items-center justify-center rounded-xl border border-white/10 px-2 py-2 text-xs text-white/40"
+                                                        >
+                                                            Không có cây
+                                                        </span>
                                                     )}
                                                 </div>
                                             </div>
@@ -851,8 +777,8 @@ export default function MyTreesPage() {
                                             Vật phẩm: {ORNAMENT_CONFIG[viewingGift.ornamentType || viewingGift.wish?.decorationType || 'gift_box']?.label || 'Hộp quà'}
                                         </span>
                                         <span className={`rounded-full border px-2.5 py-1 ${viewingGift.canEdit
-                                                ? 'border-amber-300/30 bg-amber-400/10 text-amber-200'
-                                                : 'border-emerald-300/30 bg-emerald-400/10 text-emerald-200'
+                                            ? 'border-amber-300/30 bg-amber-400/10 text-amber-200'
+                                            : 'border-emerald-300/30 bg-emerald-400/10 text-emerald-200'
                                             }`}>
                                             {viewingGift.canEdit ? 'Chưa mở (trước 25/12)' : 'Đã mở'}
                                         </span>
@@ -952,8 +878,8 @@ export default function MyTreesPage() {
                                                     type="button"
                                                     onClick={() => setEditGiftOrnament(typeKey)}
                                                     className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-xs transition ${selected
-                                                            ? 'border-amber-300 bg-amber-400/20 text-yellow-200 shadow-[0_0_15px_rgba(251,191,36,0.2)]'
-                                                            : 'border-white/10 bg-black/30 text-white/70 hover:border-white/20'
+                                                        ? 'border-amber-300 bg-amber-400/20 text-yellow-200 shadow-[0_0_15px_rgba(251,191,36,0.2)]'
+                                                        : 'border-white/10 bg-black/30 text-white/70 hover:border-white/20'
                                                         }`}
                                                 >
                                                     <span className="text-xl">{opt.icon}</span>
@@ -978,8 +904,8 @@ export default function MyTreesPage() {
                                                     type="button"
                                                     onClick={() => setEditGiftTheme(c.id)}
                                                     className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition ${selected
-                                                            ? 'border-amber-300 bg-amber-400/20 text-yellow-100 ring-2 ring-amber-300/40'
-                                                            : 'border-white/10 bg-black/30 text-white/70 hover:border-white/20'
+                                                        ? 'border-amber-300 bg-amber-400/20 text-yellow-100 ring-2 ring-amber-300/40'
+                                                        : 'border-white/10 bg-black/30 text-white/70 hover:border-white/20'
                                                         }`}
                                                 >
                                                     <span className={`h-3 w-3 rounded-full ${c.bgClass}`} />

@@ -2,7 +2,7 @@
 
 // app/mini-games/gift-guess/page.tsx — Đoán Quà Giáng Sinh (Chuẩn my-trees)
 import { useState, useEffect, useRef } from 'react'
-import { Sparkles, Gamepad2, History, Loader2, Gift, AlertCircle, Volume2, VolumeX, BookOpen } from 'lucide-react'
+import { Gamepad2, History, Loader2, Gift, AlertCircle, Volume2, VolumeX, BookOpen } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { GameHeader } from '@/components/games/GameHeader'
 import { GameFooter } from '@/components/games/GameFooter'

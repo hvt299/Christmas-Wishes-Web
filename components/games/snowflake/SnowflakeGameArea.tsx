@@ -2,7 +2,7 @@
 
 // components/games/snowflake/SnowflakeGameArea.tsx
 // Khu vực bắt đầu / điều khiển trò chơi Săn Bông Tuyết phong cách my-trees
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { Loader2, Sparkles, Play, ShieldAlert } from 'lucide-react'
 import { SnowflakeGameCanvas } from './SnowflakeGameCanvas'
 import { gamesApi } from '@/lib/games-api'
@@ -80,8 +80,8 @@ function generateMockDropSchedule(): DropEvent[] {
     const interval = isFrenzy
       ? 0.50 + Math.random() * 0.35
       : isMid
-      ? 0.70 + Math.random() * 0.45
-      : 0.95 + Math.random() * 0.50
+        ? 0.70 + Math.random() * 0.45
+        : 0.95 + Math.random() * 0.50
     spawnAt += interval
   }
   return items
@@ -103,6 +103,22 @@ interface Props {
   multiplier: number
 }
 
+// Khung "màn hình game": cùng tỉ lệ với canvas (480x380) để không bị nhảy bố cục khi vào ván
+const screenClass =
+  'relative flex min-h-[19rem] w-full flex-col items-center justify-center overflow-hidden rounded-3xl border border-sky-300/30 bg-linear-to-b from-[#0c2438] via-[#0a1d2e] to-[#071624] px-4 py-5 text-center shadow-[0_10px_35px_rgba(0,0,0,0.5)] sm:aspect-[480/380] sm:min-h-0'
+
+function ScreenDecor() {
+  return (
+    <>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-sky-100/20 to-transparent" />
+      <span className="pointer-events-none absolute left-[9%] top-[13%] text-2xl opacity-20">❄️</span>
+      <span className="pointer-events-none absolute right-[11%] top-[20%] text-3xl opacity-15">❄️</span>
+      <span className="pointer-events-none absolute bottom-[18%] left-[16%] text-xl opacity-15">❄️</span>
+      <span className="pointer-events-none absolute bottom-[24%] right-[18%] text-2xl opacity-20">❄️</span>
+    </>
+  )
+}
+
 export function SnowflakeGameArea({ onScoreUpdate, onResult, multiplier }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [phase, setPhase] = useState<Phase>('idle')
@@ -112,23 +128,22 @@ export function SnowflakeGameArea({ onScoreUpdate, onResult, multiplier }: Props
 
   const { setSnowflakes, addTransaction, incrementQuota } = useGameStore()
 
+  // Khu chơi vừa khít màn hình desktop; trên mobile chỉ cuộn nhẹ nếu cần để thấy trọn khung
+  useEffect(() => {
+    if (phase === 'playing') {
+      containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+  }, [phase])
+
   const handleStart = async () => {
     setError('')
     setPhase('starting')
-
-    // Tự động cuộn màn hình xuống vùng chơi để người chơi thấy rõ giỏ hứng
-    setTimeout(() => {
-      containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }, 120)
 
     if (DEBUG_TEST_MODE) {
       setTimeout(() => {
         setDropSchedule(generateMockDropSchedule())
         setSessionId('mock-test-session')
         setPhase('playing')
-        setTimeout(() => {
-          containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        }, 100)
       }, 400)
       return
     }
@@ -138,9 +153,6 @@ export function SnowflakeGameArea({ onScoreUpdate, onResult, multiplier }: Props
       setDropSchedule(data.dropSchedule)
       setSessionId(data.sessionId)
       setPhase('playing')
-      setTimeout(() => {
-        containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }, 100)
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } }
       const msg = e?.response?.data?.message ?? 'Không thể bắt đầu ván. Vui lòng thử lại.'
@@ -200,60 +212,72 @@ export function SnowflakeGameArea({ onScoreUpdate, onResult, multiplier }: Props
     [sessionId, dropSchedule, multiplier, setSnowflakes, addTransaction, incrementQuota, onScoreUpdate, onResult],
   )
 
-  const handleReset = () => {
-    setPhase('idle')
-    setError('')
-  }
-
   return (
     <div ref={containerRef}>
       {phase === 'idle' && (
-        <div className="flex flex-col items-center gap-4 py-4 px-2 text-center">
-          {error && (
-            <div className="flex items-center gap-2 rounded-2xl border border-red-300/30 bg-red-950/70 px-4 py-2 text-xs text-red-200">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-red-300" />
-              <span>{error}</span>
+        <div className={screenClass}>
+          <ScreenDecor />
+
+          <div className="relative z-10 flex flex-col items-center gap-3">
+            {error && (
+              <div className="flex items-center gap-2 rounded-2xl border border-red-300/30 bg-red-950/70 px-4 py-2 text-xs text-red-200">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-red-300" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-sky-300/30 bg-sky-400/10 shadow-[0_0_30px_rgba(56,189,248,0.2)]">
+              <span className="text-3xl">🧺</span>
+              <Sparkles className="absolute -right-1 -top-1 h-5 w-5 animate-spin text-yellow-300" style={{ animationDuration: '6s' }} />
             </div>
-          )}
 
-          <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-sky-300/30 bg-sky-400/10 shadow-[0_0_30px_rgba(56,189,248,0.2)]">
-            <span className="text-3xl">🧺</span>
-            <Sparkles className="absolute -right-1 -top-1 h-5 w-5 text-yellow-300 animate-spin" />
-          </div>
+            <div className="max-w-md">
+              <h3 className="font-serif text-xl font-bold text-yellow-200 sm:text-2xl">
+                Giỏ Quà Giáng Sinh Đã Sẵn Sàng!
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-red-100/70 sm:text-sm">
+                Bạn có <span className="font-bold text-yellow-300">60 giây</span> để di chuyển chiếc giỏ và hứng trọn bông tuyết nhiệm màu!
+              </p>
+            </div>
 
-          <div className="max-w-md">
-            <h3 className="font-serif text-xl font-bold text-yellow-200 sm:text-2xl">
-              Giỏ Quà Giáng Sinh Đã Sẵn Sàng!
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-red-100/70 sm:text-sm">
-              Bạn có <span className="font-bold text-yellow-300">60 giây</span> để di chuyển chiếc giỏ và hứng trọn bông tuyết nhiệm màu!
-            </p>
-          </div>
+            {/* Gợi ý nhanh: hứng gì, né gì */}
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+              <span className="rounded-full border border-green-300/25 bg-green-950/40 px-3 py-1 text-green-200">
+                Hứng: ❄️ 🍬 💎 🔔 🌟 🎁
+              </span>
+              <span className="rounded-full border border-red-300/25 bg-red-950/40 px-3 py-1 text-red-200">
+                Né: 🪨 🌑
+              </span>
+            </div>
 
-          <div className="flex flex-col items-center gap-2">
-            <button
-              type="button"
-              onClick={handleStart}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-green-300/50 bg-linear-to-r from-green-700 to-green-600 px-7 py-2.5 text-sm sm:text-base font-bold text-white shadow-xl transition hover:-translate-y-0.5 hover:border-green-200 hover:from-green-600 hover:to-green-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300"
-            >
-              <Play className="h-4 w-4 fill-current" />
-              <span>Bắt Đầu Hứng Tuyết</span>
-            </button>
-            <span className="text-[11px] text-white/45">
-              1 lượt duy nhất hôm nay · Điểm ván luôn ≥ 0
-            </span>
+            <div className="flex flex-col items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleStart}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-green-300/50 bg-linear-to-r from-green-700 to-green-600 px-7 py-2.5 text-sm font-bold text-white shadow-xl transition hover:-translate-y-0.5 hover:border-green-200 hover:from-green-600 hover:to-green-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 sm:text-base"
+              >
+                <Play className="h-4 w-4 fill-current" />
+                <span>Bắt Đầu Hứng Tuyết</span>
+              </button>
+              <span className="text-[11px] text-white/45">
+                {DEBUG_TEST_MODE ? 'Chế độ test · chơi không giới hạn' : '1 lượt duy nhất hôm nay · Điểm ván luôn ≥ 0'}
+              </span>
+            </div>
           </div>
         </div>
       )}
 
       {phase === 'starting' && (
-        <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-sky-300/30 bg-sky-400/10 shadow-lg">
-            <Loader2 className="h-8 w-8 animate-spin text-sky-200" />
+        <div className={screenClass}>
+          <ScreenDecor />
+          <div className="relative z-10 flex flex-col items-center gap-3">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-sky-300/30 bg-sky-400/10 shadow-lg">
+              <Loader2 className="h-7 w-7 animate-spin text-sky-200" />
+            </div>
+            <p className="font-serif text-base text-yellow-100 sm:text-lg">
+              Đang tạo bầu trời tuyết rơi nhiệm màu...
+            </p>
           </div>
-          <p className="font-serif text-lg text-yellow-100">
-            Đang tạo bầu trời tuyết rơi nhiệm màu...
-          </p>
         </div>
       )}
 
@@ -266,13 +290,16 @@ export function SnowflakeGameArea({ onScoreUpdate, onResult, multiplier }: Props
       )}
 
       {phase === 'submitting' && (
-        <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-green-300/30 bg-green-400/10 shadow-lg">
-            <Loader2 className="h-8 w-8 animate-spin text-green-200" />
+        <div className={screenClass}>
+          <ScreenDecor />
+          <div className="relative z-10 flex flex-col items-center gap-3">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-green-300/30 bg-green-400/10 shadow-lg">
+              <Loader2 className="h-7 w-7 animate-spin text-green-200" />
+            </div>
+            <p className="font-serif text-base text-yellow-100 sm:text-lg">
+              Đang xác minh thành tích và cộng bông tuyết...
+            </p>
           </div>
-          <p className="font-serif text-lg text-yellow-100">
-            Đang xác minh thành tích và cộng bông tuyết...
-          </p>
         </div>
       )}
     </div>

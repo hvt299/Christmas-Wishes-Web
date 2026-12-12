@@ -3,15 +3,7 @@
 // app/mini-games/page.tsx — Sảnh trò chơi Giáng Sinh (Bám sát bố cục & thiết kế my-trees)
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import {
-  Gamepad2,
-  Sparkles,
-  History,
-  Snowflake,
-  ChevronRight,
-  Calendar,
-  BookOpen,
-} from 'lucide-react'
+import { Gamepad2, History, Snowflake, ChevronRight, Calendar, BookOpen } from 'lucide-react'
 import { GameHeader } from '@/components/games/GameHeader'
 import { GameFooter } from '@/components/games/GameFooter'
 import { ChristmasAmbientBackground } from '@/components/games/ChristmasAmbientBackground'
@@ -139,81 +131,66 @@ export default function MiniGamesPage() {
       />
 
       {/* 3. Main Content Container */}
-      <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-12 pt-20 sm:px-6 sm:pt-24">
-        {/* HEADING SECTION — Compact */}
-        <div className="mb-4 text-center">
-          <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">
-            Sảnh Trò Chơi
-          </h1>
-          <p className="mx-auto mt-1 max-w-md text-xs text-red-100/70 sm:text-sm">
-            Thử thách bản thân, so tài may mắn và tích lũy bông tuyết nhiệm màu!
+      <div className="relative mx-auto w-full max-w-7xl grow px-3 pb-6 pt-20 sm:px-6 sm:pt-24">
+        {DEBUG_TEST_MODE && (
+          <p className="mx-auto mb-3 max-w-3xl rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-center text-xs text-amber-200">
+            🛠️ DEBUG_TEST_MODE đang bật · đặt <code className="text-yellow-300">false</code> trong constants/games.ts để tắt
           </p>
+        )}
 
-          {DEBUG_TEST_MODE && (
-            <div className="mx-auto mt-3 max-w-2xl rounded-2xl border border-amber-400/30 bg-amber-500/10 p-2.5 text-center text-xs text-amber-200">
-              🛠️ <strong>Đang bật chế độ TEST UI (DEBUG_TEST_MODE = true):</strong> Mở sẵn toàn bộ trò chơi để bạn trải nghiệm. Để tắt, đặt <code className="rounded bg-black/40 px-1.5 py-0.5 text-yellow-300">DEBUG_TEST_MODE = false</code> trong <code className="rounded bg-black/40 px-1.5 py-0.5 text-yellow-300">constants/games.ts</code>.
-            </div>
-          )}
-        </div>
-
-        {/* TAB SWITCHER & RULES */}
-        <div className="mx-auto mb-4 flex max-w-xl flex-wrap items-center justify-center gap-2">
-          <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-1 backdrop-blur-xl">
-            <button
-              type="button"
-              onClick={() => setTab('games')}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition ${
-                tab === 'games'
-                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                  : 'text-amber-100/70 hover:text-white'
-              }`}
-            >
-              <Gamepad2 className="h-3.5 w-3.5" />
-              <span>Danh Sách Trò Chơi ({games.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTab('history')}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition ${
-                tab === 'history'
-                  ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
-                  : 'text-amber-100/70 hover:text-white'
-              }`}
-            >
-              <History className="h-3.5 w-3.5" />
-              <span>Lịch Sử Nhận Thưởng</span>
-            </button>
+        {/* TOOLBAR: tiêu đề + tab + luật chơi trên một hàng ở desktop */}
+        <div className="mx-auto mb-5 flex max-w-5xl flex-col items-center gap-3 lg:flex-row lg:justify-between">
+          <div className="text-center lg:text-left">
+            <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl">
+              Sảnh Trò Chơi
+            </h1>
+            <p className="mt-1 text-xs text-red-100/70 sm:text-sm">
+              Đang mở {openCount}/{games.length} trò chơi · Tích lũy bông tuyết nhiệm màu!
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowRulesModal(true)}
-            className="flex items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-950/40 px-3.5 py-1.5 text-xs font-semibold text-yellow-200 hover:bg-yellow-900/50 transition shadow-sm backdrop-blur-xl"
-            title="Xem luật chơi & tỷ lệ thưởng của tất cả trò chơi"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-yellow-300" />
-            <span>Luật chơi</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-1 backdrop-blur-xl">
+              <button
+                type="button"
+                onClick={() => setTab('games')}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${tab === 'games'
+                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                    : 'text-amber-100/70 hover:text-white'
+                  }`}
+              >
+                <Gamepad2 className="h-3.5 w-3.5" />
+                <span>Trò chơi</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTab('history')}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${tab === 'history'
+                    ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
+                    : 'text-amber-100/70 hover:text-white'
+                  }`}
+              >
+                <History className="h-3.5 w-3.5" />
+                <span>Lịch sử</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowRulesModal(true)}
+              className="flex items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-950/40 px-3.5 py-1.5 text-xs font-semibold text-yellow-200 hover:bg-yellow-900/50 transition shadow-sm backdrop-blur-xl"
+              title="Xem luật chơi & tỷ lệ thưởng của tất cả trò chơi"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-yellow-300" />
+              <span>Luật chơi</span>
+            </button>
+          </div>
         </div>
 
         {/* TAB CONTENT: GAMES GRID */}
         {tab === 'games' ? (
           <section className="mx-auto max-w-5xl">
-            <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2 className="font-serif text-xl font-bold text-yellow-200 sm:text-2xl">
-                  Chọn Trò Chơi Giáng Sinh
-                </h2>
-                <p className="mt-1 text-sm text-red-100/60">
-                  Nhấp vào từng trò chơi để tham gia trải nghiệm và nhận thưởng.
-                </p>
-              </div>
-              <p className="text-sm text-white/50">
-                Đang mở <span className="font-bold text-yellow-300">{openCount}</span> trò chơi
-              </p>
-            </div>
-
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {games.map((game) => {
                 const isOpen = game.status === 'open' || game.status === 'quota_reached'
@@ -221,31 +198,28 @@ export default function MiniGamesPage() {
                 return (
                   <article
                     key={game.id}
-                    className={`${sectionClass} group relative flex min-w-0 flex-col overflow-hidden transition duration-300 ${
-                      isOpen
+                    className={`${sectionClass} group relative flex min-w-0 flex-col overflow-hidden transition duration-300 ${isOpen
                         ? 'hover:-translate-y-1 hover:border-yellow-300/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.35)]'
-                        : 'opacity-75 cursor-not-allowed hover:border-white/20'
-                    }`}
+                        : 'opacity-75 hover:border-white/20'
+                      }`}
                   >
                     {/* Top accent line */}
                     <div
-                      className={`h-1 w-full bg-linear-to-r ${
-                        isOpen ? game.accentGradient : 'from-transparent via-white/15 to-transparent'
-                      }`}
+                      className={`h-1 w-full bg-linear-to-r ${isOpen ? game.accentGradient : 'from-transparent via-white/15 to-transparent'
+                        }`}
                     />
 
-                    <div className="relative flex flex-1 flex-col p-6">
+                    <div className="relative flex flex-1 flex-col p-5">
                       {/* Background faint snowflake */}
                       <Snowflake className="pointer-events-none absolute right-4 top-4 h-8 w-8 text-yellow-200 opacity-15 transition group-hover:opacity-30" />
 
                       {/* Card header */}
                       <div className="mb-4 flex items-start gap-3.5 pr-6">
                         <div
-                          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 shadow-inner text-3xl transition-all duration-300 ${
-                            isOpen
+                          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 shadow-inner text-3xl transition-all duration-300 ${isOpen
                               ? 'group-hover:scale-110'
                               : 'grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110'
-                          } ${game.iconBg}`}
+                            } ${game.iconBg}`}
                         >
                           {game.icon}
                         </div>
@@ -254,9 +228,8 @@ export default function MiniGamesPage() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <GameStatusBadge status={game.status} />
                           </div>
-                          <h3 className={`mt-1 font-serif text-xl font-black transition-colors ${
-                            isOpen ? 'text-yellow-200 group-hover:text-yellow-100' : 'text-white/70'
-                          }`}>
+                          <h3 className={`mt-1 font-serif text-xl font-black transition-colors ${isOpen ? 'text-yellow-200 group-hover:text-yellow-100' : 'text-white/70'
+                            }`}>
                             {game.title}
                           </h3>
                         </div>
@@ -274,7 +247,7 @@ export default function MiniGamesPage() {
                       </div>
 
                       {/* Description box */}
-                      <div className="mb-5 flex-1 rounded-2xl border border-yellow-400/10 bg-black/25 p-4">
+                      <div className="mb-4 flex-1 rounded-2xl border border-yellow-400/10 bg-black/25 p-4">
                         <p className="text-sm leading-relaxed text-red-50/75">
                           {game.desc}
                         </p>
@@ -287,17 +260,22 @@ export default function MiniGamesPage() {
 
                       {/* Action button */}
                       <div className="mt-auto border-t border-yellow-400/10 pt-3">
-                        <Link
-                          href={game.href}
-                          className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 ${
-                            isOpen
-                              ? 'border-yellow-300/25 bg-yellow-400/10 text-yellow-100 hover:border-yellow-300/50 hover:bg-yellow-400/20 focus-visible:ring-yellow-300 cursor-pointer'
-                              : 'border-white/10 bg-white/5 text-white/50 hover:bg-white/10 hover:border-white/20 focus-visible:ring-white/20 cursor-not-allowed hover:cursor-not-allowed'
-                          }`}
-                        >
-                          <span>Vào chơi ngay</span>
-                          <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
-                        </Link>
+                        {isOpen ? (
+                          <Link
+                            href={game.href}
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-yellow-300/25 bg-yellow-400/10 px-4 py-2.5 text-sm font-bold text-yellow-100 transition hover:border-yellow-300/50 hover:bg-yellow-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+                          >
+                            <span>{game.status === 'quota_reached' ? 'Xem trò chơi' : 'Vào chơi ngay'}</span>
+                            <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+                          </Link>
+                        ) : (
+                          <span
+                            aria-disabled="true"
+                            className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-bold text-white/50"
+                          >
+                            {game.status === 'coming_soon' ? 'Sắp mở' : 'Đã đóng'}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </article>
@@ -307,11 +285,11 @@ export default function MiniGamesPage() {
           </section>
         ) : (
           /* TAB CONTENT: HISTORY / LEDGER */
-          <section className={`${sectionClass} mx-auto max-w-5xl p-6 sm:p-8`}>
-            <div className="h-1 w-full absolute top-0 left-0 bg-linear-to-r from-transparent via-yellow-300 to-transparent" />
-            <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <section className={`${sectionClass} relative mx-auto max-w-5xl overflow-hidden p-5 sm:p-6`}>
+            <div className="absolute left-0 top-0 h-1 w-full bg-linear-to-r from-transparent via-yellow-300 to-transparent" />
+            <div className="mb-4 flex flex-col gap-1 pt-1 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="font-serif text-xl font-bold text-yellow-200">
+                <h3 className="font-serif text-lg font-bold text-yellow-200 sm:text-xl">
                   Lịch Sử Nhận Thưởng Toàn Bộ Trò Chơi
                 </h3>
                 <p className="text-xs text-red-100/60">
