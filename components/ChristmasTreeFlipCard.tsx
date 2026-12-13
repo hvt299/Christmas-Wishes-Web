@@ -29,7 +29,7 @@ export default function ChristmasTreeFlipCard({
       return (
         <div className="w-full rounded-2xl border border-yellow-400/25 bg-black/35 p-5 text-center shadow-2xl backdrop-blur-xl md:p-6">
           <div className="relative mb-4 flex justify-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-yellow-300/50 bg-gradient-to-br from-red-800 to-red-950 shadow-[0_0_25px_rgba(234,179,8,0.15)]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-yellow-300/50 bg-linear-to-br from-red-800 to-red-950 shadow-[0_0_25px_rgba(234,179,8,0.15)]">
               <Gift className="h-9 w-9 text-yellow-300" />
             </div>
             {canFlip && (
@@ -52,7 +52,7 @@ export default function ChristmasTreeFlipCard({
           <h2 className="mb-3 font-serif text-xl font-bold text-yellow-300 md:text-2xl">Cây Giáng Sinh</h2>
           <p className="text-sm leading-relaxed text-red-100/90">Mỗi mùa lễ hội, một cây quà mới, lưu giữ yêu thương qua năm tháng.</p>
 
-          <div className="my-5 h-px bg-gradient-to-r from-transparent via-yellow-400/40 to-transparent" />
+          <div className="my-5 h-px bg-linear-to-r from-transparent via-yellow-400/40 to-transparent" />
 
           <div className="space-y-3 text-left text-sm text-white/80">
             <p className="flex items-start gap-3"><span className="text-xl">🎄</span><span>Mỗi năm một cây, lưu giữ kỷ niệm riêng.</span></p>
@@ -66,7 +66,7 @@ export default function ChristmasTreeFlipCard({
     return (
       <div className="w-full rounded-2xl border border-yellow-400/25 bg-black/40 p-5 text-center shadow-2xl backdrop-blur-xl md:p-6">
         <div className="relative mb-4 flex justify-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-yellow-300/40 bg-gradient-to-br from-amber-700/60 to-red-950/80 shadow-[0_0_25px_rgba(234,179,8,0.15)]">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-yellow-300/40 bg-linear-to-br from-amber-700/60 to-red-950/80 shadow-[0_0_25px_rgba(234,179,8,0.15)]">
             <Calendar className="h-8 w-8 text-yellow-300" />
           </div>
         </div>
@@ -75,7 +75,7 @@ export default function ChristmasTreeFlipCard({
           Hẹn Bạn Vào Tháng 12!
         </h2>
 
-        <div className="my-4 h-px bg-gradient-to-r from-transparent via-yellow-400/35 to-transparent" />
+        <div className="my-4 h-px bg-linear-to-r from-transparent via-yellow-400/35 to-transparent" />
 
         <div className="space-y-2.5 text-left text-xs sm:text-sm text-white/80">
           <p className="flex items-start gap-2.5">
@@ -102,17 +102,17 @@ export default function ChristmasTreeFlipCard({
 
   return (
     <div
-      className="group relative w-full [perspective:1200px]"
+      className="group relative w-full perspective-distant"
       style={{ minHeight: '330px' }}
     >
       <div
-        className={`relative w-full h-full transition-transform duration-700 ease-out [transform-style:preserve-3d] ${
-          isFlipped ? '[transform:rotateY(180deg)]' : ''
+        className={`relative w-full h-full transition-transform duration-700 ease-out transform-3d ${
+          isFlipped ? 'transform-[rotateY(180deg)]' : ''
         }`}
       >
         {/* MẶT TRƯỚC (FRONT) - GIỮ NGUYÊN NỘI DUNG GỐC */}
         <div
-          className="w-full [backface-visibility:hidden] cursor-pointer"
+          className="w-full backface-hidden cursor-pointer"
           onClick={() => setIsFlipped(true)}
         >
           {renderFrontContent()}
@@ -120,7 +120,7 @@ export default function ChristmasTreeFlipCard({
 
         {/* MẶT SAU (BACK) - CÂY THÔNG GIF LUNG LINH */}
         <div
-          className="absolute inset-0 w-full h-full rounded-2xl border border-yellow-400/35 bg-gradient-to-b from-red-950/90 via-black/75 to-green-950/85 p-5 text-center shadow-2xl backdrop-blur-xl [backface-visibility:hidden] [transform:rotateY(180deg)] flex flex-col items-center justify-between cursor-pointer"
+          className="absolute inset-0 w-full h-full rounded-2xl border border-yellow-400/35 bg-linear-to-b from-red-950/90 via-black/75 to-green-950/85 p-5 text-center shadow-2xl backdrop-blur-xl backface-hidden transform-[rotateY(180deg)] flex flex-col items-center justify-between cursor-pointer"
           onClick={() => setIsFlipped(false)}
         >
           {/* HEADER MẶT SAU */}

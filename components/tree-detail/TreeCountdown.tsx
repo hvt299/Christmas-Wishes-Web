@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Clock3, LockKeyhole, Sparkles, UnlockKeyhole } from 'lucide-react'
+import { Clock3, LockKeyhole } from 'lucide-react'
 
 export interface TreeCountdownProps {
     year: number
@@ -16,7 +16,6 @@ export interface TreeCountdownProps {
 
 export default function TreeCountdown(props: TreeCountdownProps) {
     const { year, onUnlockTimeReached } = props
-    const isOwner = Boolean(props.isOwner)
     const contentsUnlocked = Boolean(props.contentsUnlocked ?? props.isUnlocked)
 
     const targetTime = (props.unlockTime || props.targetDate)
@@ -53,12 +52,15 @@ export default function TreeCountdown(props: TreeCountdownProps) {
         return () => window.clearInterval(intervalId)
     }, [targetTime, contentsUnlocked, props.currentTime])
 
+    // Đã mở khóa: trang cha ẩn countdown, nên không render gì ở đây
+    if (contentsUnlocked) return null
+
     const days = remainingSeconds === null ? '--' : Math.floor(remainingSeconds / 86400)
     const hours = remainingSeconds === null ? '--' : Math.floor((remainingSeconds % 86400) / 3600)
     const minutes = remainingSeconds === null ? '--' : Math.floor((remainingSeconds % 3600) / 60)
     const seconds = remainingSeconds === null ? '--' : remainingSeconds % 60
 
-    const countdownUnits = [
+    const countdownItems = [
         { label: 'Ngày', value: days },
         { label: 'Giờ', value: hours },
         { label: 'Phút', value: minutes },
@@ -66,51 +68,38 @@ export default function TreeCountdown(props: TreeCountdownProps) {
     ]
 
     return (
-        <section className="mx-auto w-full max-w-4xl rounded-3xl border border-amber-200/15 bg-[#071b16]/50 px-6 py-6 text-center text-amber-50 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl" aria-label="Đếm ngược mở khóa quà Giáng Sinh">
-            {contentsUnlocked ? (
+        <section
+            className="w-full rounded-2xl border border-yellow-200/10 bg-black/20 px-3 py-3 text-center text-amber-50"
+            aria-label="Đếm ngược mở khóa quà Giáng Sinh"
+        >
+            {remainingSeconds === 0 ? (
                 <div className="flex flex-col items-center gap-2">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-300/30 bg-amber-400/10 text-amber-300 shadow-[0_0_25px_rgba(251,191,36,0.15)]">
-                        <UnlockKeyhole size={24} aria-hidden="true" />
+                    <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-300/30 bg-amber-400/10 text-amber-300">
+                        <Clock3 size={20} aria-hidden="true" />
                     </span>
-                    <p className="flex items-center gap-2 font-serif text-lg font-bold text-yellow-200">
-                        <Sparkles size={18} aria-hidden="true" />
-                        ĐÃ ĐẾN MÙA KHÁM PHÁ QUÀ
-                        <Sparkles size={18} aria-hidden="true" />
-                    </p>
-                    <p className="text-xs leading-relaxed text-red-100/70 sm:text-sm">
-                        {isOwner ? 'Những món quà và lời chúc yêu thương đã sẵn sàng để bạn mở ra!' : 'Nội dung bên trong hộp quà chỉ dành riêng cho chủ nhân cây thông khám phá.'}
-                    </p>
-                </div>
-            ) : remainingSeconds === 0 ? (
-                <div className="flex flex-col items-center gap-2">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-300/30 bg-amber-400/10 text-amber-300">
-                        <Clock3 size={24} aria-hidden="true" />
-                    </span>
-                    <p className="font-serif text-lg font-bold text-yellow-200">ĐÃ ĐẾN THỜI ĐIỂM MỞ KHÓA</p>
-                    <p className="text-xs leading-relaxed text-red-100/70 sm:text-sm">
+                    <p className="font-serif text-base font-bold text-yellow-200">ĐÃ ĐẾN THỜI ĐIỂM MỞ KHÓA</p>
+                    <p className="text-xs leading-relaxed text-red-100/70">
                         {onUnlockTimeReached ? 'Đang đồng bộ trạng thái cây thông...' : 'Hãy tải lại cây để cập nhật quyền truy cập.'}
                     </p>
                 </div>
             ) : (
-                <div className="flex flex-col items-center gap-4">
-                    <div className="flex items-center gap-2 text-yellow-200">
-                        <LockKeyhole size={18} aria-hidden="true" />
-                        <p className="text-xs font-bold uppercase tracking-[0.2em] text-yellow-200/90">Thời gian đếm ngược mở khóa</p>
+                <div className="flex flex-col items-center gap-2.5 sm:gap-3">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-yellow-200/90 sm:text-sm">
+                        <LockKeyhole className="h-4 w-4 text-yellow-300" aria-hidden="true" />
+                        <span>Mở quà 00:00 · 25/12/{year} (GMT+7)</span>
                     </div>
 
-                    <p className="font-serif text-sm sm:text-base font-semibold text-yellow-100">
-                        Mở vào đúng 00:00 · 25/12/{year} <span className="text-xs font-normal text-red-100/60">(Giờ Việt Nam · GMT+7)</span>
-                    </p>
-
-                    <div className="grid w-full max-w-2xl grid-cols-4 gap-3 sm:gap-4 mx-auto" aria-label="Thời gian còn lại">
-                        {countdownUnits.map((unit) => (
-                            <div key={unit.label} className="rounded-2xl border border-amber-200/15 bg-black/35 px-2 py-3.5 sm:px-4 sm:py-4 shadow-inner">
-                                <p className="font-serif text-2xl sm:text-4xl font-black tabular-nums text-yellow-300 drop-shadow">
-                                    {String(unit.value).padStart(2, '0')}
-                                </p>
-                                <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-red-100/60 sm:text-xs">
-                                    {unit.label}
-                                </p>
+                    {/* Ô số — đồng bộ style với ChristmasCountdown ở trang chủ */}
+                    <div className="flex w-full justify-center gap-2 sm:gap-3 md:gap-4" aria-label="Thời gian còn lại">
+                        {countdownItems.map(({ label, value }) => (
+                            <div
+                                key={label}
+                                className="group min-w-0 flex-1 max-w-20 rounded-xl border border-yellow-300/25 bg-linear-to-b from-red-900/75 to-red-950/85 p-2.5 text-center shadow-[0_4px_15px_rgba(0,0,0,0.15)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-yellow-300/50 hover:shadow-[0_6px_20px_rgba(234,179,8,0.12)] sm:max-w-22 sm:p-3"
+                            >
+                                <div className="font-mono text-2xl font-bold tabular-nums text-yellow-50 drop-shadow-sm sm:text-3xl">
+                                    {String(value).padStart(2, '0')}
+                                </div>
+                                <div className="mt-1 text-[10px] font-semibold tracking-wide text-yellow-200/75 sm:text-xs">{label}</div>
                             </div>
                         ))}
                     </div>
