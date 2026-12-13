@@ -30,6 +30,7 @@ export default function CardFlipPage() {
   const [tab, setTab] = useState<Tab>('play')
   const [status, setStatus] = useState<GameStatus>('open')
   const [quotaUsed, setQuotaUsed] = useState(0)
+  const [serverQuotaMax, setServerQuotaMax] = useState<number | null>(null)
   const [isMuted, setIsMuted] = useState(false)
   const [showRulesModal, setShowRulesModal] = useState(false)
 
@@ -60,8 +61,9 @@ export default function CardFlipPage() {
   const [showResultModal, setShowResultModal] = useState(false)
 
   const { snowflakes, setSnowflakes, addTransaction, incrementQuota, setGameQuotas } = useGameStore()
-  const { countdownToMidnight, vnNow, vnDayKey } = useGameClock()
-  const dailyQuota = getCardFlipDailyQuota(vnNow)
+  const { countdownToMidnight, vnNow, vnDayKey, vnMonthDay } = useGameClock()
+  const dailyQuota = serverQuotaMax ?? getCardFlipDailyQuota(vnNow)
+  const isHoliday = vnMonthDay === '12-24' || vnMonthDay === '12-25'
   const currentMilestone = getCardFlipMilestone(vnNow)
   const previewTimerRef = useRef<NodeJS.Timeout | null>(null)
   const mockLayoutRef = useRef<{ index: number; cardType: string; emoji: string }[]>([])
@@ -75,6 +77,7 @@ export default function CardFlipPage() {
         if (cf) {
           setStatus(cf.status as GameStatus)
           setQuotaUsed(cf.quotaUsed)
+          if (typeof cf.quotaMax === 'number') setServerQuotaMax(cf.quotaMax)
           const qmap: Parameters<typeof setGameQuotas>[0] = {}
           for (const g of data) {
             qmap[g.game as keyof typeof qmap] = {
@@ -84,6 +87,28 @@ export default function CardFlipPage() {
             }
           }
           setGameQuotas(qmap)
+        }
+
+        if (!DEBUG_TEST_MODE) {
+          const { data: active } = await gamesApi.cardFlipActive()
+          if (active?.active && active.sessionId && active.cards) {
+            setSessionId(active.sessionId)
+            setMilestone(active.milestone ?? 'week1')
+            setMultiplier(active.multiplier ?? 1)
+            setFlipsLeft(active.flipsLeft ?? 7)
+            setShieldActive(active.shieldActive ?? true)
+            setTargetCards(active.targetCards ?? [])
+            setTargetsFound(active.targetsFound ?? 0)
+            setRawScore(active.rawScore ?? 0)
+            setCards(active.cards.map((c) => ({
+              index: c.index,
+              isFlipped: c.isFlipped,
+              cardType: c.cardType,
+              emoji: c.emoji,
+            })))
+            setIsPreview(false)
+            setIsPlaying(true)
+          }
         }
       } catch {
         /* noop */
@@ -181,16 +206,16 @@ export default function CardFlipPage() {
       setIsPreview(true)
       setPreviewSecLeft(Math.ceil(data.previewDuration))
 
-      let remaining = data.previewDuration
+      const endAt = performance.now() + data.previewDuration * 1000
       if (previewTimerRef.current) clearInterval(previewTimerRef.current)
       previewTimerRef.current = setInterval(() => {
-        remaining -= 1
-        setPreviewSecLeft(Math.ceil(remaining))
-        if (remaining <= 0) {
+        const left = (endAt - performance.now()) / 1000
+        setPreviewSecLeft(Math.max(0, Math.ceil(left)))
+        if (left <= 0) {
           if (previewTimerRef.current) clearInterval(previewTimerRef.current)
           setIsPreview(false)
         }
-      }, 1000)
+      }, 200)
 
       setQuotaUsed((prev) => prev + 1)
       incrementQuota('card-flip')
@@ -274,7 +299,7 @@ export default function CardFlipPage() {
       if (isDone) {
         soundEffects.playWinFanfare()
         const isPerfect = nextTargetsFound >= 4 && trapCountRef.current === 0
-        const finalScore = Math.max(0, nextRawScore * multiplier + (isPerfect ? 8 : 0))
+        const finalScore = Math.max(0, Math.round((nextRawScore + (isPerfect ? 8 : 0)) * multiplier))
         const nextBalance = (snowflakes || 150) + finalScore
 
         setResult({
@@ -539,7 +564,7 @@ export default function CardFlipPage() {
                 Điểm thô: <span className="font-bold text-white">{result.rawScore > 0 ? `+${result.rawScore}` : result.rawScore}</span>
               </p>
               <p className="text-white/70">
-                Hệ số mốc tuần: <span className="font-bold text-yellow-300">×{multiplier}</span>
+                {isHoliday ? 'Hệ số ngày lễ' : 'Hệ số mốc tuần'}: <span className="font-bold text-yellow-300">×{multiplier}</span>
               </p>
             </div>
           }

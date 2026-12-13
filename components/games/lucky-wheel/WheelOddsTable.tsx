@@ -40,7 +40,7 @@ export function WheelOddsTable({ mode }: Props) {
             </div>
             {mode === 'vip' && (
                 <p className="mt-3 text-xs text-white/35">
-                    ~80% lượt lỗ · ~20% hoà hoặc lãi (ô 65❄️ trở lên) · Kỳ vọng ~36❄️
+                    ~51% lượt lỗ · ~49% hoà hoặc lãi (ô 40❄️ trở lên) · Kỳ vọng ~38❄️
                 </p>
             )}
         </div>

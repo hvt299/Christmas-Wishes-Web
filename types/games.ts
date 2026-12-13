@@ -38,8 +38,9 @@ export interface GameStatusItem {
   status: GameStatus
   quotaUsed: number
   quotaMax: number | null
-  windowOpen: string   // ISO string
-  windowClose: string  // ISO string
+  windowOpen?: string   // ISO string
+  windowClose?: string  // ISO string
+  nyVipFreeAvailable?: boolean
 }
 
 export type GamesStatusResponse = GameStatusItem[]
@@ -122,6 +123,25 @@ export interface CardFlipFinishResponse {
   milestone: CardFlipMilestoneKey
 }
 
+export interface CardFlipActiveResponse {
+  active: boolean
+  sessionId?: string
+  milestone?: CardFlipMilestoneKey
+  multiplier?: number
+  maxFlips?: number
+  flipsLeft?: number
+  rawScore?: number
+  shieldActive?: boolean
+  targetCards?: string[]
+  targetsFound?: number
+  cards?: Array<{
+    index: number
+    isFlipped: boolean
+    cardType?: string
+    emoji?: string
+  }>
+}
+
 // ------------------------------------------------------------
 // Đoán quà
 // ------------------------------------------------------------
@@ -170,6 +190,9 @@ export interface LuckyWheelSpinResponse {
   newBalance: number
   /** Index của ô trúng (để animate vòng quay) */
   resultIndex: number
+  multiplier?: number
+  fee?: number
+  isNewYearBonus?: boolean
 }
 
 // ------------------------------------------------------------

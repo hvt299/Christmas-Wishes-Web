@@ -1,7 +1,7 @@
 'use client'
 
 // components/games/card-flip/MilestoneInfo.tsx
-import { CARD_FLIP_MILESTONES, getCardFlipMilestone } from '@/constants/games'
+import { CARD_FLIP_MILESTONES, CARD_FLIP_SCORES, getCardFlipMilestone } from '@/constants/games'
 import type { CardFlipMilestoneKey } from '@/constants/games'
 
 interface Props {
@@ -43,11 +43,11 @@ export function MilestoneInfo({ milestoneKey, multiplier }: Props) {
         </div>
       </div>
       <div className="mt-2.5 flex flex-wrap gap-2 text-[11px] text-white/50">
-        <span className="rounded-md bg-white/5 px-2 py-0.5">🎯 Mục tiêu: +4</span>
-        <span className="rounded-md bg-white/5 px-2 py-0.5">🎁 Thưởng: +2</span>
-        <span className="rounded-md bg-white/5 px-2 py-0.5">💀 Bẫy: −5 ({current.trapCount} bẫy)</span>
+        <span className="rounded-md bg-white/5 px-2 py-0.5">🎯 Mục tiêu: +{CARD_FLIP_SCORES.target}</span>
+        <span className="rounded-md bg-white/5 px-2 py-0.5">🎁 Thưởng: +{CARD_FLIP_SCORES.bonus}</span>
+        <span className="rounded-md bg-white/5 px-2 py-0.5">💀 Bẫy: {CARD_FLIP_SCORES.trap} ({current.trapCount} bẫy)</span>
         <span className="rounded-md bg-white/5 px-2 py-0.5">🛡️ Khiên: chặn 1 bẫy</span>
-        <span className="rounded-md bg-white/5 px-2 py-0.5">✨ Hoàn hảo: +{current.perfectBonus ?? 6}</span>
+        <span className="rounded-md bg-white/5 px-2 py-0.5">✨ Hoàn hảo: +{current.perfectBonus ?? CARD_FLIP_SCORES.perfect_bonus}</span>
         <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-emerald-300/70">📅 {current.dailyQuota ?? 3} lượt/ngày · {current.maxFlips} lần lật</span>
       </div>
     </div>

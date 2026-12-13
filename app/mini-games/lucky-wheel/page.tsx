@@ -2,6 +2,7 @@
 
 // app/mini-games/lucky-wheel/page.tsx — Vòng Quay May Mắn Giáng Sinh (một thẻ cha, gọn)
 import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import { Gamepad2, History, RotateCw, Crown, Gift, AlertCircle, Volume2, VolumeX, BookOpen } from 'lucide-react'
 import { GameHeader } from '@/components/games/GameHeader'
 import { GameFooter } from '@/components/games/GameFooter'
@@ -27,12 +28,14 @@ export default function LuckyWheelPage() {
   const [tab, setTab] = useState<Tab>('play')
   const [status, setStatus] = useState<GameStatus>('open')
   const [freeUsed, setFreeUsed] = useState(false)
+  const [nyVipFreeAvailable, setNyVipFreeAvailable] = useState(false)
   const [isSpinning, setIsSpinning] = useState(false)
   const [resultIndex, setResultIndex] = useState<number | null>(null)
   const [pendingResult, setPendingResult] = useState<{
     value: number
     newBalance: number
     label: string
+    fee?: number
   } | null>(null)
   const [showResult, setShowResult] = useState(false)
   const [activeMode, setActiveMode] = useState<LuckyWheelMode>('free')
@@ -43,6 +46,7 @@ export default function LuckyWheelPage() {
   const { snowflakes, setSnowflakes, addTransaction, setGameQuotas } = useGameStore()
   const { vnNow } = useGameClock()
   const holidayMult = getHolidayDayMultiplier(vnNow)
+  const effectiveVipFee = nyVipFreeAvailable && !DEBUG_TEST_MODE ? 0 : LUCKY_WHEEL_VIP_FEE * holidayMult
 
   useEffect(() => {
     const init = async () => {
@@ -52,6 +56,7 @@ export default function LuckyWheelPage() {
         if (lw) {
           setStatus(lw.status as GameStatus)
           setFreeUsed(lw.quotaUsed >= 1)
+          setNyVipFreeAvailable(Boolean(lw.nyVipFreeAvailable))
           const qmap: Parameters<typeof setGameQuotas>[0] = {}
           for (const g of data) {
             qmap[g.game as keyof typeof qmap] = {
@@ -100,17 +105,20 @@ export default function LuckyWheelPage() {
 
     try {
       const { data } = await gamesApi.luckyWheelSpin(activeMode)
+      const actualFee = data.fee ?? effectiveVipFee
       setResultIndex(data.resultIndex)
       setPendingResult({
         value: data.value,
         newBalance: data.newBalance,
         label: data.label,
+        fee: actualFee,
       })
       setSnowflakes(data.newBalance)
-      const wheelGain = activeMode === 'vip' ? data.value - LUCKY_WHEEL_VIP_FEE : data.value
+      const wheelGain = activeMode === 'vip' ? data.value - actualFee : data.value
       addTransaction(wheelGain)
       saveLocalLedger('lucky-wheel', wheelGain, data.newBalance)
       if (activeMode === 'free') setFreeUsed(true)
+      if (data.isNewYearBonus) setNyVipFreeAvailable(false)
     } catch (err: unknown) {
       const e = err as { response?: { data?: { message?: string } } }
       setError(e?.response?.data?.message ?? 'Lỗi khi quay. Vui lòng thử lại!')
@@ -126,7 +134,8 @@ export default function LuckyWheelPage() {
   const canSpinFree = DEBUG_TEST_MODE ? true : (!freeUsed && status === 'open')
   const canSpinVip = DEBUG_TEST_MODE
     ? true
-    : snowflakes >= LUCKY_WHEEL_VIP_FEE && (status === 'open' || status === 'quota_reached')
+    : snowflakes >= effectiveVipFee && (status === 'open' || status === 'quota_reached')
+  const vipShortage = Math.max(0, effectiveVipFee - snowflakes)
 
   return (
     <main className="relative flex min-h-screen flex-col overflow-x-hidden bg-red-950 font-sans text-white selection:bg-yellow-400 selection:text-red-950">
@@ -255,7 +264,7 @@ export default function LuckyWheelPage() {
                       <Crown className="h-3.5 w-3.5" />
                       <span>Vòng VIP</span>
                       <span className="rounded-full bg-yellow-200/90 px-1.5 text-[10px] font-black text-amber-900">
-                        {LUCKY_WHEEL_VIP_FEE}❄️
+                        {effectiveVipFee === 0 ? 'Free Tân Niên' : `${effectiveVipFee}❄️`}
                       </span>
                     </button>
                   </div>
@@ -306,15 +315,27 @@ export default function LuckyWheelPage() {
                       <Crown className="h-4 w-4" />
                       <span>
                         {!canSpinVip && !DEBUG_TEST_MODE
-                          ? 'Chưa đủ bông tuyết'
-                          : `Quay VIP · Trừ ${LUCKY_WHEEL_VIP_FEE} ❄️`}
+                          ? `Thiếu ${vipShortage} ❄️ để quay VIP`
+                          : effectiveVipFee === 0
+                          ? '🎁 Quay VIP Miễn Phí (Lì xì Tân Niên)'
+                          : `Quay VIP · Trừ ${effectiveVipFee} ❄️`}
                       </span>
                     </button>
+                  )}
+                  {activeMode === 'vip' && !canSpinVip && !DEBUG_TEST_MODE && (
+                    <p className="text-xs text-amber-200/80">
+                      Bạn cần thêm <strong>{vipShortage} ❄️</strong> ·{' '}
+                      <Link href="/mini-games" className="underline text-yellow-300 hover:text-yellow-200">
+                        Chơi game miễn phí kiếm tuyết
+                      </Link>
+                    </p>
                   )}
                   <span className="text-[11px] text-white/45">
                     {activeMode === 'free'
                       ? 'Làm mới vào 00:00 GMT+7 mỗi ngày'
-                      : 'Cơ hội nhận tới 550 bông tuyết · Không giới hạn lượt'}
+                      : nyVipFreeAvailable
+                      ? '🧧 Ưu đãi 26–31/12: Tặng 1 lượt VIP miễn phí mỗi ngày!'
+                      : 'Cơ hội nhận tới 500 bông tuyết · Không giới hạn lượt'}
                   </span>
                 </div>
               </div>
@@ -336,7 +357,7 @@ export default function LuckyWheelPage() {
         <GameResultModal
           isOpen={showResult}
           score={
-            activeMode === 'vip' ? pendingResult.value - LUCKY_WHEEL_VIP_FEE : pendingResult.value
+            activeMode === 'vip' ? pendingResult.value - (pendingResult.fee ?? effectiveVipFee) : pendingResult.value
           }
           newBalance={pendingResult.newBalance}
           isRecord={pendingResult.value >= 100}
@@ -359,7 +380,7 @@ export default function LuckyWheelPage() {
               }
               : undefined
           }
-          playAgainLabel={`Quay tiếp (${LUCKY_WHEEL_VIP_FEE} ❄️)`}
+          playAgainLabel={`Quay tiếp (${LUCKY_WHEEL_VIP_FEE * holidayMult} ❄️)`}
         />
       )}
 

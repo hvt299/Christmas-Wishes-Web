@@ -20,20 +20,20 @@ function generateMockDropSchedule(): DropEvent[] {
 
   const regularTypes: Array<{ itemId: string; val: number }> = [
     { itemId: 'snow', val: 2 },
-    { itemId: 'candy', val: 3 },
-    { itemId: 'crystal', val: 5 },
-    { itemId: 'bell', val: 6 },
-    { itemId: 'coal', val: -2 },
+    { itemId: 'candy', val: 4 },
+    { itemId: 'crystal', val: 6 },
+    { itemId: 'bell', val: 8 },
+    { itemId: 'coal', val: -3 },
     { itemId: 'shadow', val: -4 },
   ]
   const frenzyTypes: Array<{ itemId: string; val: number }> = [
-    { itemId: 'snow', val: 2 },
-    { itemId: 'candy', val: 3 },
-    { itemId: 'crystal', val: 5 },
-    { itemId: 'bell', val: 7 },
-    { itemId: 'gold', val: 10 },
-    { itemId: 'gift', val: 15 },
-    { itemId: 'coal', val: -2 },
+    { itemId: 'snow', val: 3 },
+    { itemId: 'candy', val: 4 },
+    { itemId: 'crystal', val: 6 },
+    { itemId: 'bell', val: 9 },
+    { itemId: 'gold', val: 12 },
+    { itemId: 'gift', val: 18 },
+    { itemId: 'coal', val: -3 },
     { itemId: 'shadow', val: -4 },
   ]
 

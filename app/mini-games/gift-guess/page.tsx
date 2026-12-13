@@ -2,6 +2,7 @@
 
 // app/mini-games/gift-guess/page.tsx — Đoán Quà Giáng Sinh (một thẻ cha, vừa khít màn hình)
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { Gamepad2, History, Loader2, Gift, AlertCircle, Volume2, VolumeX, BookOpen } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { GameHeader } from '@/components/games/GameHeader'
@@ -76,8 +77,11 @@ export default function GiftGuessPage() {
     init()
   }, [setGameQuotas])
 
+  const holidayMult = getHolidayDayMultiplier()
   const currentModeConfig = GIFT_GUESS_MODES.find((m) => m.mode === selectedMode)!
-  const canAfford = DEBUG_TEST_MODE ? true : snowflakes >= currentModeConfig.fee
+  const effectiveModeFee = currentModeConfig.fee * holidayMult
+  const canAfford = DEBUG_TEST_MODE ? true : snowflakes >= effectiveModeFee
+  const shortage = Math.max(0, effectiveModeFee - snowflakes)
   const isAvailable = DEBUG_TEST_MODE ? true : status === 'open'
 
   const handleStartGame = async () => {
@@ -406,7 +410,7 @@ export default function GiftGuessPage() {
                                 {modeConfig.label}
                               </span>
                               <span className="font-serif text-sm font-black text-yellow-300 sm:text-base">
-                                {modeConfig.fee} ❄️
+                                {modeConfig.fee * holidayMult} ❄️
                               </span>
                               <span className="mt-0.5 text-[10px] text-white/50">
                                 {modeConfig.boxCount} hộp · mở {modeConfig.openLimit}
@@ -434,16 +438,24 @@ export default function GiftGuessPage() {
                         ) : !isAvailable && !DEBUG_TEST_MODE ? (
                           'Chưa mở (từ 24/12)'
                         ) : !canAfford && !DEBUG_TEST_MODE ? (
-                          'Chưa đủ bông tuyết'
+                          `Thiếu ${shortage} ❄️`
                         ) : (
                           <span className="flex items-center gap-2">
                             <Gift className="h-4 w-4" />
-                            <span>Vào Bàn Mở Quà · {currentModeConfig.fee} ❄️</span>
+                            <span>Vào Bàn Mở Quà · {effectiveModeFee} ❄️</span>
                           </span>
                         )}
                       </button>
+                      {!canAfford && !DEBUG_TEST_MODE && (
+                        <p className="text-xs text-amber-200/80">
+                          Bạn cần thêm <strong>{shortage} ❄️</strong> để mở gói này ·{' '}
+                          <Link href="/mini-games" className="underline text-yellow-300 hover:text-yellow-200">
+                            Chơi game miễn phí
+                          </Link>
+                        </p>
+                      )}
                       <span className="text-[11px] text-white/45">
-                        Tỷ lệ hoàn vốn nâng cấp ~76% lãi/hoà · Không giới hạn số lần chơi
+                        Hoàn vốn kỳ vọng ~97% · Không giới hạn số lần chơi
                       </span>
                     </div>
                   </div>
@@ -504,7 +516,7 @@ export default function GiftGuessPage() {
             setSummary(null)
           }}
           onPlayAgain={canAfford ? handleStartGame : undefined}
-          playAgainLabel={`Mở tiếp lượt mới (${currentModeConfig.fee} ❄️)`}
+          playAgainLabel={`Mở tiếp lượt mới (${effectiveModeFee} ❄️)`}
         />
       )}
 

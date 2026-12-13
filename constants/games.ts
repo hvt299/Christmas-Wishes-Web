@@ -113,7 +113,7 @@ export const SNOWFLAKE_ITEMS: SnowflakeItem[] = [
     id: 'coal',
     emoji: '🪨',
     label: 'Cục than',
-    min: -2, max: -2,
+    min: -3, max: -3,
     fallDurationMin: 2.6, fallDurationMax: 3.5,
     weight: 0.17,
   },
@@ -173,36 +173,36 @@ export const CARD_FLIP_MILESTONES: CardFlipMilestone[] = [
   {
     key: 'week2', label: 'Tuần 2: Tăng tốc',
     from: '12-08', to: '12-14',
-    multiplier: 1.25, maxFlips: 8, trapCount: 5,
-    previewSec: 3.5, dailyQuota: 3, perfectBonus: 10,
+    multiplier: 1, maxFlips: 7, trapCount: 6,
+    previewSec: 4, dailyQuota: 3, perfectBonus: 10,
     targetDescription: '2 loại, mỗi loại 2 thẻ',
   },
   {
     key: 'week3', label: 'Tuần 3: Nhiệm màu',
     from: '12-15', to: '12-21',
-    multiplier: 1.5, maxFlips: 8, trapCount: 6,
-    previewSec: 3, dailyQuota: 4, perfectBonus: 12,
+    multiplier: 1, maxFlips: 7, trapCount: 6,
+    previewSec: 3, dailyQuota: 3, perfectBonus: 12,
     targetDescription: '2 loại, mỗi loại 2 thẻ',
   },
   {
     key: 'week4', label: 'Tuần 4: Chờ đón Noel',
     from: '12-22', to: '12-23',
-    multiplier: 1.75, maxFlips: 9, trapCount: 5,
-    previewSec: 3, dailyQuota: 4, perfectBonus: 15,
+    multiplier: 1, maxFlips: 7, trapCount: 6,
+    previewSec: 3, dailyQuota: 3, perfectBonus: 15,
     targetDescription: '3 loại (2+1+1)',
   },
   {
     key: 'xmas_eve', label: 'Đêm Giáng Sinh (24/12)',
     from: '12-24', to: '12-24',
-    multiplier: 2, maxFlips: 10, trapCount: 4,
-    previewSec: 3.5, dailyQuota: 5, perfectBonus: 18,
+    multiplier: 2, maxFlips: 8, trapCount: 6,
+    previewSec: 3, dailyQuota: 3, perfectBonus: 18,
     targetDescription: '4 thẻ 🌟, tặng thẻ bí mật',
   },
   {
     key: 'xmas_day', label: 'Ngày Giáng Sinh (25/12)',
     from: '12-25', to: '12-25',
-    multiplier: 3, maxFlips: 10, trapCount: 3,
-    previewSec: 4, dailyQuota: 5, perfectBonus: 25,
+    multiplier: 3, maxFlips: 8, trapCount: 6,
+    previewSec: 3, dailyQuota: 3, perfectBonus: 22,
     targetDescription: '4 thẻ 🎅, tặng thẻ quà siêu lớn',
   },
 ]
@@ -217,8 +217,8 @@ export const CARD_FLIP_SCORES = {
   xmas_day_big: 10,
 } as const
 
-/** Sàn điểm thô trước khi nhân hệ số */
-export const CARD_FLIP_FLOOR = -10
+/** Sàn điểm cuối ván */
+export const CARD_FLIP_FLOOR = 0
 
 // ------------------------------------------------------------
 // ĐOÁN QUÀ — 3 chế độ
@@ -252,14 +252,12 @@ export interface GiftRewardTier {
 }
 
 export const GIFT_REWARD_TIERS: GiftRewardTier[] = [
-  { id: 'coal',       label: 'Than đá (-30% c)',   emoji: '🪨', multiplier: -0.3,  weight: 0.10 },
-  { id: 'empty',      label: 'Hộp rỗng',            emoji: '📦', multiplier:  0,    weight: 0.14 },
-  { id: 'small',      label: 'Quà nhỏ (+0.9c)',     emoji: '🎁', multiplier:  0.9,  weight: 0.36 },
-  { id: 'medium',     label: 'Quà vừa (+1.75c)',    emoji: '🎀', multiplier:  1.75, weight: 0.24 },
-  { id: 'large',      label: 'Quà lớn (+3.5c)',     emoji: '🎊', multiplier:  3.5,  weight: 0.12 },
-  { id: 'super',      label: 'Quà siêu lớn (+6.5c)', emoji: '🌟', multiplier: 6.5,  weight: 0.035 },
-  // Jackpot xác suất riêng theo mode — xử lý ở server
-  { id: 'jackpot',    label: 'Jackpot!',            emoji: '🏆', multiplier:  0,    weight: 0.005 },
+  { id: 'coal',       label: 'Than đá (-30% c)',    emoji: '🪨', multiplier: -0.3, weight: 0.10 },
+  { id: 'empty',      label: 'Hộp rỗng',             emoji: '📦', multiplier:  0,   weight: 0.16 },
+  { id: 'small',      label: 'Quà nhỏ (+0.6c)',      emoji: '🎁', multiplier:  0.6, weight: 0.32 },
+  { id: 'medium',     label: 'Quà vừa (+1.1c)',      emoji: '🎀', multiplier:  1.1, weight: 0.24 },
+  { id: 'large',      label: 'Quà lớn (+2.1c)',      emoji: '🎊', multiplier:  2.1, weight: 0.14 },
+  { id: 'super',      label: 'Quà siêu lớn (+4.5c)', emoji: '🌟', multiplier:  4.5, weight: 0.04 },
 ]
 
 /** Giá trị jackpot cố định */
@@ -267,9 +265,9 @@ export const GIFT_JACKPOT_VALUE = 2026
 
 /** Xác suất jackpot theo mode */
 export const GIFT_JACKPOT_WEIGHTS: Record<GiftGuessMode, number> = {
-  small:  0.005,
-  medium: 0.008,
-  large:  0.015,
+  small:  0.001,
+  medium: 0.0014,
+  large:  0.002,
 }
 
 // ------------------------------------------------------------
@@ -294,13 +292,13 @@ export const LUCKY_WHEEL_FREE: LuckyWheelSlot[] = [
 export const LUCKY_WHEEL_VIP_FEE = 40
 
 export const LUCKY_WHEEL_VIP: LuckyWheelSlot[] = [
-  { value: 0,   label: 'Chúc bạn may mắn lần sau', weight: 0.16 },
-  { value: 12,  label: '+12 ❄️',  weight: 0.38 },
-  { value: 32,  label: '+32 ❄️',  weight: 0.26 },
-  { value: 65,  label: '+65 ❄️',  weight: 0.12 },
-  { value: 135, label: '+135 ❄️', weight: 0.055 },
-  { value: 280, label: '+280 ❄️', weight: 0.02 },
-  { value: 550, label: '+550 ❄️', weight: 0.005 },
+  { value: 0,   label: 'Chúc bạn may mắn lần sau', weight: 0.070 },
+  { value: 20,  label: '+20 ❄️',  weight: 0.440 },
+  { value: 40,  label: '+40 ❄️ (hòa vốn)', weight: 0.330 },
+  { value: 60,  label: '+60 ❄️',  weight: 0.095 },
+  { value: 100, label: '+100 ❄️', weight: 0.047 },
+  { value: 240, label: '+240 ❄️', weight: 0.013 },
+  { value: 500, label: '+500 ❄️', weight: 0.005 },
 ]
 
 // ------------------------------------------------------------
@@ -334,9 +332,14 @@ export function getGameWindowStatus(
   if (DEBUG_TEST_MODE) return 'open'
   const { openDay, closeDay } = GAME_WINDOWS[gameId]
   const md = getVnMonthDay(now)
+  const wraps = closeDay < openDay
+  if (wraps) {
+    if (md >= openDay || md < closeDay) return 'open'
+    return md >= closeDay && md < '02-01' ? 'closed' : 'coming_soon'
+  }
   if (md >= openDay && md < closeDay) return 'open'
-  if (md < openDay) return 'coming_soon'
-  return 'closed'
+  if (md >= closeDay || md < '02-01') return 'closed'
+  return 'coming_soon'
 }
 
 /** Lấy mốc lật thẻ theo ngày */
