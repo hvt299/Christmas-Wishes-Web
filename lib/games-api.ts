@@ -7,6 +7,7 @@ import type {
     CatchLogEntry,
     CardFlipStartResponse,
     CardFlipFlipResponse,
+    CardFlipActiveResponse,
     GiftGuessStartResponse,
     GiftGuessOpenResponse,
     LuckyWheelSpinResponse,
@@ -31,6 +32,9 @@ export const gamesApi = {
     },
 
     // ---- Lật thẻ ----
+    cardFlipActive(): Promise<{ data: CardFlipActiveResponse }> {
+        return api.get('/games/card-flip/active')
+    },
     cardFlipStart(): Promise<{ data: CardFlipStartResponse }> {
         return api.post('/games/card-flip/start')
     },

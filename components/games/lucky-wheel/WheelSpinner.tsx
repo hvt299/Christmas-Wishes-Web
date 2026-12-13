@@ -130,7 +130,7 @@ export function WheelSpinner({ mode, isSpinning, resultIndex, onAnimEnd }: Props
       {/* Kim chỉ vòng quay: Mũi tên Vàng Giáng Sinh nạm đá quý 3D */}
       <div className="absolute left-1/2 -top-4 z-20 -translate-x-1/2 flex flex-col items-center pointer-events-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]">
         <div className="h-4 w-5 bg-linear-to-b from-yellow-200 via-amber-400 to-yellow-600 rounded-t-sm border border-yellow-200/90 shadow-md" />
-        <div className="w-0 h-0 border-l-[11px] border-l-transparent border-r-[11px] border-r-transparent border-t-[16px] border-t-amber-400 drop-shadow-md" />
+        <div className="w-0 h-0 border-l-11 border-l-transparent border-r-11 border-r-transparent border-t-16 border-t-amber-400 drop-shadow-md" />
         <div
           className={`absolute top-1.5 h-2.5 w-2.5 rounded-full border border-yellow-100 shadow-inner ${
             mode === 'vip' ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-red-600 shadow-[0_0_6px_#ef4444]'

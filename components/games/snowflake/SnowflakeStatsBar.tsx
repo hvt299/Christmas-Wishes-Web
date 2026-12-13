@@ -1,7 +1,7 @@
 'use client'
 
 // components/games/snowflake/SnowflakeStatsBar.tsx
-// Dải 3 ô thống kê chuẩn phong cách my-trees
+// Dải 3 ô thống kê gọn, nằm trong thẻ cha của trang Săn Bông Tuyết
 import { Snowflake, Trophy, Sparkles } from 'lucide-react'
 
 interface Props {
@@ -11,57 +11,58 @@ interface Props {
   multiplier: number
 }
 
-const sectionClass =
-  'rounded-3xl border border-amber-200/15 bg-[#071b16]/45 shadow-[0_20px_60px_rgba(0,0,0,0.3)] backdrop-blur-xl'
+const fmt = (n: number) => n.toLocaleString('vi-VN')
 
 export function SnowflakeStatsBar({ today, record, season, multiplier }: Props) {
+  const items = [
+    {
+      label: 'Hôm nay',
+      value: `${today > 0 ? '+' : ''}${fmt(today)}`,
+      Icon: Snowflake,
+      iconBox: 'border-sky-300/20 bg-sky-400/10 text-sky-200',
+      valueClass: 'text-sky-200',
+    },
+    {
+      label: 'Kỷ lục',
+      value: fmt(record),
+      Icon: Trophy,
+      iconBox: 'border-amber-300/20 bg-amber-400/10 text-amber-300',
+      valueClass: 'text-amber-200',
+    },
+    {
+      label: 'Tổng mùa',
+      value: fmt(season),
+      Icon: Sparkles,
+      iconBox: 'border-green-300/20 bg-green-400/10 text-green-300',
+      valueClass: 'text-green-200',
+    },
+  ]
+
   return (
-    <div className="mx-auto mb-6 flex flex-col gap-4 max-w-5xl">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {/* Card 1: Tuyết hôm nay */}
-        <div className={`${sectionClass} flex items-center gap-4 p-5`}>
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-sky-300/20 bg-sky-400/10 text-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.1)]">
-            <Snowflake className="h-6 w-6" />
+    <div className="space-y-2">
+      <div className="grid grid-cols-3 gap-2">
+        {items.map(({ label, value, Icon, iconBox, valueClass }) => (
+          <div
+            key={label}
+            className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-black/25 px-2 py-1.5 sm:gap-2.5 sm:px-3 sm:py-2"
+          >
+            <div className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border sm:flex ${iconBox}`}>
+              <Icon className="h-4 w-4" />
+            </div>
+            <div className="min-w-0 text-center sm:text-left">
+              <p className="truncate text-[10px] leading-tight text-white/50 sm:text-xs">{label}</p>
+              <p className={`truncate font-serif text-sm font-bold tabular-nums sm:text-base ${valueClass}`}>
+                {value} <span className="text-[11px]">❄️</span>
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-white/50">Tuyết hôm nay</p>
-            <p className="font-serif text-2xl font-bold text-sky-200 tabular-nums">
-              {today > 0 ? `+${today.toLocaleString('vi-VN')}` : today.toLocaleString('vi-VN')} ❄️
-            </p>
-          </div>
-        </div>
-
-        {/* Card 2: Kỷ lục */}
-        <div className={`${sectionClass} flex items-center gap-4 p-5`}>
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-300/20 bg-amber-400/10 text-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.1)]">
-            <Trophy className="h-6 w-6 text-amber-300" />
-          </div>
-          <div>
-            <p className="text-xs text-white/50">Kỷ lục cá nhân</p>
-            <p className="font-serif text-2xl font-bold text-amber-200 tabular-nums">
-              {record.toLocaleString('vi-VN')} ❄️
-            </p>
-          </div>
-        </div>
-
-        {/* Card 3: Tổng mùa này */}
-        <div className={`${sectionClass} flex items-center gap-4 p-5`}>
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-green-300/20 bg-green-400/10 text-green-200 shadow-[0_0_20px_rgba(34,197,94,0.1)]">
-            <Sparkles className="h-6 w-6 text-green-300" />
-          </div>
-          <div>
-            <p className="text-xs text-white/50">Tổng mùa này</p>
-            <p className="font-serif text-2xl font-bold text-green-200 tabular-nums">
-              {season.toLocaleString('vi-VN')} ❄️
-            </p>
-          </div>
-        </div>
+        ))}
       </div>
 
       {multiplier > 1 && (
-        <div className="flex items-center justify-center gap-2 rounded-2xl border border-yellow-400/30 bg-linear-to-r from-yellow-500/15 via-amber-400/20 to-yellow-500/15 py-3 text-center text-sm font-bold text-yellow-300 shadow-md">
-          <Sparkles className="h-4 w-4 text-yellow-300 animate-spin" />
-          <span>SỰ KIỆN ĐẶC BIỆT: Hệ số nhân điểm hôm nay ×{multiplier}!</span>
+        <div className="flex items-center justify-center gap-2 rounded-xl border border-yellow-400/30 bg-linear-to-r from-yellow-500/10 via-amber-400/20 to-yellow-500/10 py-1.5 text-xs font-bold text-yellow-300">
+          <Sparkles className="h-3.5 w-3.5 animate-spin" style={{ animationDuration: '4s' }} />
+          <span>Sự kiện đặc biệt: điểm hôm nay nhân ×{multiplier}!</span>
         </div>
       )}
     </div>

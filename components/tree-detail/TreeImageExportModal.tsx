@@ -105,7 +105,7 @@ export default function TreeImageExportModal({
 
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-black/85 px-3 py-4 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+      className="fixed inset-0 z-110 flex items-center justify-center bg-black/85 px-3 py-4 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -167,7 +167,7 @@ export default function TreeImageExportModal({
           <div className="flex justify-center overflow-x-auto p-1">
             <div
               ref={cardRef}
-              className="relative box-border w-[400px] max-w-full overflow-hidden rounded-2xl border-2 border-yellow-400/50 bg-gradient-to-b from-[#1c0609] via-[#0d1612] to-[#06100b] p-4 text-center select-none shadow-[0_0_30px_rgba(234,179,8,0.15)]"
+              className="relative box-border w-100 max-w-full overflow-hidden rounded-2xl border-2 border-yellow-400/50 bg-linear-to-b from-[#1c0609] via-[#0d1612] to-[#06100b] p-4 text-center select-none shadow-[0_0_30px_rgba(234,179,8,0.15)]"
             >
               {/* Decorative Frame */}
               <div className="pointer-events-none absolute inset-2 rounded-xl border border-yellow-400/35" />
@@ -254,7 +254,7 @@ export default function TreeImageExportModal({
             type="button"
             onClick={handleDownload}
             disabled={isExporting}
-            className="inline-flex items-center gap-2 rounded-full border border-yellow-400/50 bg-gradient-to-r from-yellow-500 to-amber-400 px-5 py-2 text-xs sm:text-sm font-bold text-red-950 shadow-md transition hover:scale-105 hover:from-yellow-400 hover:to-yellow-300 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full border border-yellow-400/50 bg-linear-to-r from-yellow-500 to-amber-400 px-5 py-2 text-xs sm:text-sm font-bold text-red-950 shadow-md transition hover:scale-105 hover:from-yellow-400 hover:to-yellow-300 disabled:opacity-50"
           >
             {isExporting ? (
               <>

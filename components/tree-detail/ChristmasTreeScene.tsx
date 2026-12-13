@@ -88,7 +88,10 @@ export default function ChristmasTreeScene({
     const isAurora = activeTheme === 'aurora'
 
     return (
-        <div className="relative mx-auto w-full max-w-125 select-none py-2" aria-label={`Cây thông ${themeConfig.name}`}>
+        <div
+            className="relative mx-auto w-full max-w-125 select-none py-2 lg:max-w-[clamp(20rem,calc((100dvh-15rem)/1.35),31.25rem)]"
+            aria-label={`Cây thông ${themeConfig.name}`}
+        >
             {/* Aurora Background Veil (Aurora Theme only) */}
             {isAurora && (
                 <div

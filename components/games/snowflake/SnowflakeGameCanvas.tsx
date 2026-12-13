@@ -64,6 +64,9 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
         timeLeft: duration,
         startTime: 0,
         lastTime: 0,
+        hiddenAt: 0,
+        totalPaused: 0,
+        keys: { left: false, right: false },
         isDarkened: false,
         darkenEnd: 0,
         animFrame: 0,
@@ -106,31 +109,26 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
         stateRef.current.catchLog = []
     }, [dropSchedule])
 
-    // Controls
+    // Controls (Pointer events + giữ phím mũi tên mượt mà)
     const handleMove = useCallback((relX: number) => {
         stateRef.current.basketX = Math.max(BASKET_MIN_X, Math.min(BASKET_MAX_X, relX))
     }, [])
 
-    const onMouseMove = useCallback((e: MouseEvent) => {
+    const onPointerMove = useCallback((e: PointerEvent) => {
         const canvas = canvasRef.current
         if (!canvas) return
         const rect = canvas.getBoundingClientRect()
         handleMove((e.clientX - rect.left) / rect.width)
     }, [handleMove])
 
-    const onTouchMove = useCallback((e: TouchEvent) => {
-        const canvas = canvasRef.current
-        if (!canvas || !e.touches[0]) return
-        const rect = canvas.getBoundingClientRect()
-        handleMove((e.touches[0].clientX - rect.left) / rect.width)
-    }, [handleMove])
-
     const onKeyDown = useCallback((e: KeyboardEvent) => {
-        if (e.key === 'ArrowLeft') {
-            stateRef.current.basketX = Math.max(BASKET_MIN_X, stateRef.current.basketX - 0.06)
-        } else if (e.key === 'ArrowRight') {
-            stateRef.current.basketX = Math.min(BASKET_MAX_X, stateRef.current.basketX + 0.06)
-        }
+        if (e.key === 'ArrowLeft') stateRef.current.keys.left = true
+        else if (e.key === 'ArrowRight') stateRef.current.keys.right = true
+    }, [])
+
+    const onKeyUp = useCallback((e: KeyboardEvent) => {
+        if (e.key === 'ArrowLeft') stateRef.current.keys.left = false
+        else if (e.key === 'ArrowRight') stateRef.current.keys.right = false
     }, [])
 
     // Animation loop
@@ -147,6 +145,11 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
         const dt = Math.min(0.08, now - s.lastTime)
         s.lastTime = now
         const elapsed = now - s.startTime
+
+        // Di chuyển giỏ mượt mà khi giữ phím mũi tên
+        const KEY_SPEED = 1.1
+        if (s.keys.left) s.basketX = Math.max(BASKET_MIN_X, s.basketX - KEY_SPEED * dt)
+        if (s.keys.right) s.basketX = Math.min(BASKET_MAX_X, s.basketX + KEY_SPEED * dt)
 
         // Tốc độ rơi tăng dần kịch tính theo 3 giai đoạn, bùng nổ ở 20 giây cuối
         let speedMult = 1.0
@@ -217,9 +220,9 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
 
             if (dist < CATCH_RADIUS) {
                 item.caught = true
-                s.score += item.value
+                s.score = Math.max(0, s.score + item.value)
                 s.catchLog.push({ itemId: item.itemId, caughtAt: parseFloat(elapsed.toFixed(2)) })
-                setScore(Math.max(0, s.score))
+                setScore(s.score)
 
                 // Âm thanh tương tác
                 soundEffects.playCatch(item.itemId as any)
@@ -458,19 +461,47 @@ export function SnowflakeGameCanvas({ dropSchedule, duration = 60, onFinish }: P
         const canvas = canvasRef.current
         if (!canvas) return
 
-        canvas.addEventListener('mousemove', onMouseMove)
-        canvas.addEventListener('touchmove', onTouchMove, { passive: true })
+        const onVisibilityChange = () => {
+            const s = stateRef.current
+            const now = performance.now() / 1000
+            if (document.hidden) {
+                s.hiddenAt = now
+                s.keys.left = false
+                s.keys.right = false
+            } else if (s.hiddenAt) {
+                const paused = now - s.hiddenAt
+                const allowed = Math.max(0, Math.min(paused, 5 - s.totalPaused))
+                s.startTime += allowed
+                s.totalPaused += allowed
+                s.hiddenAt = 0
+                s.lastTime = now
+            }
+        }
+
+        const onBlur = () => {
+            stateRef.current.keys.left = false
+            stateRef.current.keys.right = false
+        }
+
+        canvas.addEventListener('pointerdown', onPointerMove)
+        canvas.addEventListener('pointermove', onPointerMove)
         window.addEventListener('keydown', onKeyDown)
+        window.addEventListener('keyup', onKeyUp)
+        window.addEventListener('blur', onBlur)
+        document.addEventListener('visibilitychange', onVisibilityChange)
 
         stateRef.current.animFrame = requestAnimationFrame(draw)
 
         return () => {
-            canvas.removeEventListener('mousemove', onMouseMove)
-            canvas.removeEventListener('touchmove', onTouchMove)
+            canvas.removeEventListener('pointerdown', onPointerMove)
+            canvas.removeEventListener('pointermove', onPointerMove)
             window.removeEventListener('keydown', onKeyDown)
+            window.removeEventListener('keyup', onKeyUp)
+            window.removeEventListener('blur', onBlur)
+            document.removeEventListener('visibilitychange', onVisibilityChange)
             cancelAnimationFrame(stateRef.current.animFrame)
         }
-    }, [draw, onMouseMove, onTouchMove, onKeyDown])
+    }, [draw, onPointerMove, onKeyDown, onKeyUp])
 
     const pct = (timeLeft / duration) * 100
     const timerColor = timeLeft <= 10 ? 'bg-red-500' : timeLeft <= 20 ? 'bg-yellow-400' : 'bg-sky-400'

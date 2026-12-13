@@ -65,8 +65,8 @@ export function GiftOddsTable({ selectedMode }: Props) {
       </div>
 
       <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-2 text-[11px] text-white/40">
-        <span>Hoàn vốn kỳ vọng: ~70%</span>
-        <span>Khả năng ván lỗ: ~70–77%</span>
+        <span>Hoàn vốn kỳ vọng: ~97%</span>
+        <span>Khả năng ván lỗ: ~62–66%</span>
       </div>
     </div>
   )

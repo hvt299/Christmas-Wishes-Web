@@ -6,6 +6,7 @@
 import { motion } from 'framer-motion'
 import { Shield } from 'lucide-react'
 import { soundEffects } from '@/lib/sound-effects'
+import { CARD_FLIP_SCORES } from '@/constants/games'
 
 export interface CardState {
   index: number
@@ -45,7 +46,7 @@ export function CardFlipGrid({
     if (card.cardType === 'trap') {
       return {
         emoji: '💀',
-        label: 'Bẫy −5',
+        label: `Bẫy ${CARD_FLIP_SCORES.trap}`,
         frontBg: 'border-2 border-red-500/80 bg-linear-to-br from-red-950 via-[#260307] to-black text-red-200 shadow-[0_0_20px_rgba(239,68,68,0.5)] ring-1 ring-red-400/30',
         badgeBg: 'bg-red-500/30 text-red-200 border-red-500/50',
       }
@@ -61,15 +62,31 @@ export function CardFlipGrid({
     if (card.cardType === 'target') {
       return {
         emoji: card.emoji || '🔔',
-        label: 'Mục tiêu +4',
+        label: `Mục tiêu +${CARD_FLIP_SCORES.target}`,
         frontBg: 'border-2 border-yellow-300 bg-linear-to-br from-amber-900/90 via-yellow-950 to-[#231502] text-yellow-200 shadow-[0_0_25px_rgba(250,204,21,0.65)] ring-1 ring-yellow-300/50',
         badgeBg: 'bg-yellow-400/30 text-yellow-100 border-yellow-400/60',
       }
     }
-    if (card.cardType === 'bonus' || card.cardType === 'secret_gift' || card.cardType === 'big_gift') {
+    if (card.cardType === 'secret_gift') {
       return {
         emoji: card.emoji || '🎁',
-        label: 'Thưởng +2',
+        label: `Quà bí mật +${CARD_FLIP_SCORES.xmas_eve_secret}`,
+        frontBg: 'border-2 border-emerald-400/90 bg-linear-to-br from-emerald-950 via-[#032115] to-green-950 text-emerald-100 shadow-[0_0_20px_rgba(52,211,153,0.5)] ring-1 ring-emerald-400/40',
+        badgeBg: 'bg-emerald-500/30 text-emerald-100 border-emerald-400/50',
+      }
+    }
+    if (card.cardType === 'big_gift') {
+      return {
+        emoji: card.emoji || '🎁',
+        label: `Quà siêu lớn +${CARD_FLIP_SCORES.xmas_day_big}`,
+        frontBg: 'border-2 border-emerald-400/90 bg-linear-to-br from-emerald-950 via-[#032115] to-green-950 text-emerald-100 shadow-[0_0_20px_rgba(52,211,153,0.5)] ring-1 ring-emerald-400/40',
+        badgeBg: 'bg-emerald-500/30 text-emerald-100 border-emerald-400/50',
+      }
+    }
+    if (card.cardType === 'bonus') {
+      return {
+        emoji: card.emoji || '🎁',
+        label: `Thưởng +${CARD_FLIP_SCORES.bonus}`,
         frontBg: 'border-2 border-emerald-400/90 bg-linear-to-br from-emerald-950 via-[#032115] to-green-950 text-emerald-100 shadow-[0_0_20px_rgba(52,211,153,0.5)] ring-1 ring-emerald-400/40',
         badgeBg: 'bg-emerald-500/30 text-emerald-100 border-emerald-400/50',
       }

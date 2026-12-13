@@ -7,7 +7,10 @@ import { X, BookOpen, Sparkles, CheckCircle2, Info, Trophy, Calendar, Star } fro
 import type { GameId } from '@/constants/games'
 import {
   CARD_FLIP_MILESTONES,
+  CARD_FLIP_SCORES,
   GIFT_GUESS_MODES,
+  GIFT_JACKPOT_VALUE,
+  GIFT_JACKPOT_WEIGHTS,
   GIFT_REWARD_TIERS,
   LUCKY_WHEEL_FREE,
   LUCKY_WHEEL_VIP,
@@ -53,7 +56,7 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-md animate-in fade-in duration-300 overflow-y-auto"
+      className="fixed inset-0 z-100 flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-md animate-in fade-in duration-300 overflow-y-auto"
       onClick={(e) => { if (e.target === overlayRef.current) onClose() }}
       role="dialog"
       aria-modal="true"
@@ -124,7 +127,7 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                 🎄 Đặc Quyền Giáng Sinh
               </p>
               <p className="text-[11px] sm:text-xs text-white/70 mt-0.5 leading-relaxed">
-                Toàn bộ bông tuyết nhận được ở cả 4 trò chơi sẽ được <strong className="text-yellow-300">nhân ×2</strong> vào Đêm Giáng Sinh <strong>(24/12)</strong> và <strong className="text-yellow-300">nhân ×3</strong> vào Ngày Giáng Sinh <strong>(25/12)</strong>!
+                Vào Đêm Giáng Sinh <strong>(24/12)</strong> mọi phần thưởng (và phí cược ở Đoán Quà / Vòng VIP) được <strong className="text-yellow-300">nhân ×2</strong>; vào Ngày Giáng Sinh <strong>(25/12)</strong> được <strong className="text-yellow-300">nhân ×3</strong>!
               </p>
             </div>
           </div>
@@ -150,9 +153,9 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                   <h3 className="font-serif text-sm font-bold text-yellow-300">Tốc Độ & Cao Trào</h3>
                 </div>
                 <div className="space-y-1.5 pl-6 text-xs text-white/70 leading-relaxed">
-                  <p>• <strong className="text-white/90">0 – 20 giây:</strong> Nhịp rơi vừa phải ở 7 làn, đa dạng vật phẩm để làm quen.</p>
-                  <p>• <strong className="text-white/90">20 – 42 giây:</strong> Tăng tốc lên ×1.45, xuất hiện các đợt rơi đôi!</p>
-                  <p>• <strong className="text-yellow-300">⚡ 42 – 60 giây (Cao trào):</strong> Tốc độ đạt ×2.3 — Bão tuyết dồn dập hơn với nhiều đợt rơi đôi!</p>
+                  <p>• <strong className="text-white/90">0 – 20 giây:</strong> Nhịp rơi vừa phải ở 7 làn (×1.0), đa dạng vật phẩm để làm quen.</p>
+                  <p>• <strong className="text-white/90">20 – 40 giây:</strong> Tốc độ tăng liên tục từ ×1.0 lên ×1.45, xuất hiện các đợt rơi đôi!</p>
+                  <p>• <strong className="text-yellow-300">⚡ 40 – 60 giây (Cao trào):</strong> Tốc độ tăng liên tục từ ×1.45 lên ×2.3 — Bão tuyết dồn dập!</p>
                 </div>
               </div>
 
@@ -207,7 +210,7 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                   <div className="flex items-center gap-2.5 rounded-xl border border-red-500/25 bg-red-950/30 p-2.5">
                     <span className="text-xl">🪨</span>
                     <div>
-                      <p className="font-bold text-red-300 text-xs">Than đá · −2 ❄️</p>
+                      <p className="font-bold text-red-300 text-xs">Than đá · −3 ❄️</p>
                       <p className="text-[10px] text-white/55">Bẫy trừ điểm · Tỷ lệ: 17%</p>
                     </div>
                   </div>
@@ -250,9 +253,9 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                 </div>
                 <div className="grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-4">
                   {[
-                    { emoji: '🎯', name: 'Mục tiêu', val: '+5 ❄️', color: 'border-yellow-400/30 bg-yellow-950/30 text-yellow-200' },
-                    { emoji: '🎁', name: 'Thưởng nhỏ', val: '+3 ❄️', color: 'border-green-400/30 bg-green-950/30 text-green-200' },
-                    { emoji: '💀', name: 'Bẫy', val: '−5 ❄️', color: 'border-red-400/30 bg-red-950/30 text-red-300' },
+                    { emoji: '🎯', name: 'Mục tiêu', val: `+${CARD_FLIP_SCORES.target} ❄️`, color: 'border-yellow-400/30 bg-yellow-950/30 text-yellow-200' },
+                    { emoji: '🎁', name: 'Thưởng nhỏ', val: `+${CARD_FLIP_SCORES.bonus} ❄️`, color: 'border-green-400/30 bg-green-950/30 text-green-200' },
+                    { emoji: '💀', name: 'Bẫy', val: `${CARD_FLIP_SCORES.trap} ❄️`, color: 'border-red-400/30 bg-red-950/30 text-red-300' },
                     { emoji: '🎅', name: 'Khiên', val: 'Chặn 1 bẫy', color: 'border-blue-400/30 bg-blue-950/30 text-blue-200' },
                   ].map((t) => (
                     <div key={t.name} className={`rounded-xl border p-2 text-center ${t.color}`}>
@@ -263,7 +266,7 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                   ))}
                 </div>
                 <p className="mt-2 pl-1 text-[11px] text-white/55">
-                  ✨ <strong>Thưởng hoàn hảo:</strong> Tìm đủ 4 mục tiêu, không dính bẫy → nhận thêm bonus tăng dần theo mốc (từ +8 đến +25 ❄️).
+                  ✨ <strong>Thưởng hoàn hảo:</strong> Tìm đủ 4 mục tiêu, không dính bẫy (kể cả bẫy bị khiên chặn) → nhận thêm bonus theo mốc (từ +8 đến +22 ❄️).
                 </p>
               </div>
 
@@ -307,8 +310,8 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
               </div>
 
               <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-white/65 space-y-1">
-                <p>📅 <strong>Thời gian mở:</strong> 01/12 – 25/12. Số lượt và lần lật tăng dần theo tuần.</p>
-                <p>🛡️ <strong>Điểm sàn:</strong> −10 ❄️ / ván (không về âm sâu hơn).</p>
+                <p>📅 <strong>Thời gian mở:</strong> 01/12 – 25/12 · Cố định 3 lượt/ngày, độ khó tăng dần theo tuần.</p>
+                <p>🛡️ <strong>Điểm sàn:</strong> 0 ❄️ / ván (không bao giờ âm sau khi tổng kết).</p>
               </div>
             </div>
           )}
@@ -362,15 +365,24 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                       </div>
                     </div>
                   ))}
+                  <div className="col-span-2 flex items-center gap-2 rounded-xl border border-yellow-400/30 bg-yellow-950/20 p-2.5">
+                    <span className="text-2xl shrink-0">🏆</span>
+                    <div>
+                      <p className="font-bold text-yellow-200 text-[11px]">Jackpot (+{GIFT_JACKPOT_VALUE} ❄️)</p>
+                      <p className="text-[10px] text-yellow-200/70">
+                        Nhỏ: {(GIFT_JACKPOT_WEIGHTS.small * 100).toFixed(2)}% · Vừa: {(GIFT_JACKPOT_WEIGHTS.medium * 100).toFixed(2)}% · Lớn: {(GIFT_JACKPOT_WEIGHTS.large * 100).toFixed(2)}% (mỗi hộp)
+                      </p>
+                    </div>
+                  </div>
                 </div>
                 <p className="mt-2 text-[11px] text-white/55 pl-1">
-                  ⚠️ Tỷ lệ trên áp dụng cho từng hộp. Jackpot 🏆 có tỷ lệ cực thấp nhưng phần thưởng rất lớn.
+                  ⚠️ Tỷ lệ trên áp dụng cho từng hộp. Tổng thưởng cuối ván luôn ≥ 0 ❄️.
                 </p>
               </div>
 
               <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-white/65 space-y-1">
                 <p>📅 <strong>Thời gian mở:</strong> 24/12 – 31/12 · Không giới hạn lượt chơi/ngày.</p>
-                <p>💡 <strong>Mẹo:</strong> Gói Hộp Vương có phần thưởng trung bình cao nhất nhưng cần nhiều ❄️ hơn.</p>
+                <p>💡 <strong>Mẹo:</strong> Gói Lớn có độ biến động cao và tỷ lệ Jackpot nhỉnh hơn nhưng cần nhiều ❄️ hơn.</p>
               </div>
             </div>
           )}
@@ -437,9 +449,9 @@ export function GameRulesModal({ isOpen, defaultGame = 'snowflake', onClose }: P
                   <h3 className="font-serif text-sm font-bold text-yellow-300">Chiến Lược Gợi Ý</h3>
                 </div>
                 <div className="space-y-1.5 pl-1 text-xs text-white/70 leading-relaxed">
-                  <p>🟢 <strong>Vòng Miễn Phí:</strong> Luôn quay để không bỏ lỡ lượt miễn phí mỗi ngày.</p>
-                  <p>🟡 <strong>Vòng VIP:</strong> Phù hợp khi bạn đã có nhiều ❄️ và muốn tăng tốc — xác suất thưởng lớn cao hơn rõ rệt.</p>
-                  <p>🎄 <strong>24/12 & 25/12:</strong> Nhân thưởng ×2 và ×3 — đây là thời điểm vàng để quay VIP!</p>
+                  <p>🟢 <strong>Vòng Miễn Phí:</strong> Luôn quay mỗi ngày để không bỏ lỡ lượt miễn phí.</p>
+                  <p>🟡 <strong>Vòng VIP:</strong> Phù hợp khi bạn đã có nhiều ❄️ và muốn săn giải lớn (hòa vốn/lãi ~49% lượt quay).</p>
+                  <p>🧧 <strong>Lì xì Tân Niên (26–31/12):</strong> Tặng 1 lượt quay VIP miễn phí mỗi ngày!</p>
                 </div>
               </div>
 

@@ -238,15 +238,10 @@ export default function ProfilePage() {
             </header>
 
             {/* MAIN CONTENT */}
-            <div className="relative z-10 mx-auto w-full max-w-7xl px-3 sm:px-6 pb-10 pt-16 sm:pt-20">
+            <div className="relative z-10 mx-auto w-full max-w-7xl px-3 pb-10 pt-20 sm:px-6 sm:pt-24">
                 {/* PAGE HEADING */}
                 <div className="mb-5 text-center">
-                    <div className="mb-1.5 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-yellow-200">
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>Mùa yêu thương</span>
-                        <Sparkles className="h-3.5 w-3.5" />
-                    </div>
-                    <h1 className="font-serif text-2xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">Hồ Sơ Của Tôi</h1>
+                    <h1 className="font-serif text-xl font-black text-yellow-300 drop-shadow-md sm:text-3xl md:text-4xl">Hồ Sơ Của Tôi</h1>
                     <p className="mx-auto mt-1 max-w-xl text-xs sm:text-sm leading-relaxed text-red-100/80">Quản lý thông tin cá nhân và bảo vệ tài khoản của bạn trong mùa lễ hội yêu thương.</p>
                 </div>
 

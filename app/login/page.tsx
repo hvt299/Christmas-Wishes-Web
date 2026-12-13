@@ -144,12 +144,6 @@ export default function LoginPage() {
                 <Snowflake className="absolute -bottom-2 -left-2 h-5 w-5 text-yellow-100/70" />
               </div>
 
-              <div className="mb-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-yellow-200">
-                <Sparkles className="h-4 w-4" />
-                <span>Mùa yêu thương</span>
-                <Sparkles className="h-4 w-4" />
-              </div>
-
               <h1 className="font-serif text-2xl font-black text-yellow-300 drop-shadow-md sm:text-3xl">{isSignUp ? 'Đăng Ký Nhận Quà' : 'Đăng Nhập'}</h1>
               <p className="mt-2 text-sm leading-relaxed text-red-100/80">{isSignUp ? 'Tạo tài khoản để cùng lan tỏa những điều tốt đẹp.' : 'Chào mừng bạn quay trở lại!'}</p>
             </div>
