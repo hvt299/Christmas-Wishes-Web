@@ -150,7 +150,7 @@ export default function MiniGamesPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-1 backdrop-blur-xl">
+            <div className="inline-flex max-w-full flex-wrap rounded-xl border border-amber-200/20 bg-black/40 p-1 backdrop-blur-xl">
               <button
                 type="button"
                 onClick={() => setTab('games')}

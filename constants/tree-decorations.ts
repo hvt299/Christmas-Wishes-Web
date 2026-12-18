@@ -26,7 +26,7 @@ export const TREE_THEMES: Record<'classic' | 'winter' | 'aurora', TreeThemeConfi
         description: 'Tán thông xanh rừng già tự nhiên với ánh trăng vàng mật, đèn vàng kim ấm áp và nơ đỏ rực rỡ.',
         tagClass: 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200',
         accentColor: '#facc15',
-        previewGradient: 'from-emerald-950 via-[#073b29] to-red-950',
+        previewGradient: 'from-[#0a271a] via-[#072015] to-[#04110b]',
     },
     winter: {
         id: 'winter',
@@ -36,7 +36,7 @@ export const TREE_THEMES: Record<'classic' | 'winter' | 'aurora', TreeThemeConfi
         description: 'Bầu trời đêm băng giá phương Bắc, tán thông phủ đầy tuyết trắng xóa và ánh đèn xanh lơ lấp lánh.',
         tagClass: 'border-sky-400/30 bg-sky-500/15 text-sky-200',
         accentColor: '#38bdf8',
-        previewGradient: 'from-[#051026] via-[#0d2b45] to-[#1e3a5f]',
+        previewGradient: 'from-[#091b2e] via-[#0d2a45] to-[#061424]',
     },
     aurora: {
         id: 'aurora',
@@ -46,7 +46,7 @@ export const TREE_THEMES: Record<'classic' | 'winter' | 'aurora', TreeThemeConfi
         description: 'Bầu trời cực quang huyền ảo với các dải chuyển sắc ngọc bích - tím hồng, ma thuật Giáng Sinh lộng lẫy.',
         tagClass: 'border-purple-400/30 bg-purple-500/15 text-purple-200',
         accentColor: '#c084fc',
-        previewGradient: 'from-[#080417] via-[#1e0836] to-[#042f2e]',
+        previewGradient: 'from-[#180a2b] via-[#0e2738] to-[#070e1f]',
     },
 }
 

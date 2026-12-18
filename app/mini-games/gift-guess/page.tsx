@@ -317,11 +317,11 @@ export default function GiftGuessPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <div className="inline-flex rounded-full border border-amber-200/20 bg-black/40 p-0.5">
+              <div className="inline-flex max-w-full flex-wrap rounded-xl border border-amber-200/20 bg-black/40 p-0.5">
                 <button
                   type="button"
                   onClick={() => setTab('play')}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${tab === 'play'
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${tab === 'play'
                     ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
                     : 'text-amber-100/70 hover:text-white'
                     }`}
@@ -333,7 +333,7 @@ export default function GiftGuessPage() {
                 <button
                   type="button"
                   onClick={() => setTab('history')}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${tab === 'history'
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${tab === 'history'
                     ? 'border border-amber-200/40 bg-linear-to-r from-amber-400 to-yellow-300 text-[#35150e] shadow-md'
                     : 'text-amber-100/70 hover:text-white'
                     }`}
@@ -356,7 +356,7 @@ export default function GiftGuessPage() {
               <button
                 type="button"
                 onClick={() => setShowRulesModal(true)}
-                className="flex h-8 items-center gap-1.5 rounded-full border border-yellow-400/35 bg-yellow-950/40 px-3 text-xs font-semibold text-yellow-200 transition hover:bg-yellow-900/50"
+                className="flex min-h-8 items-center gap-1.5 rounded-lg border border-yellow-400/35 bg-yellow-950/40 px-3 text-xs font-semibold text-yellow-200 transition hover:bg-yellow-900/50"
                 title="Xem luật chơi, gói cược & bảng thưởng"
               >
                 <BookOpen className="h-3.5 w-3.5 text-yellow-300" />

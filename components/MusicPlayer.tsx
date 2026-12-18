@@ -1,5 +1,6 @@
 'use client'
 
+import FestivalTrim from './FestivalTrim'
 import { useEffect, useRef, useState } from 'react'
 import { useMusicStore } from '@/store/useMusicStore'
 import { Disc3, Music2, Sparkles, Volume2, VolumeX, X, Play, Pause } from 'lucide-react'
@@ -49,8 +50,8 @@ function MarqueeText({ text, className = '', speed = 28, gap = 24 }: MarqueeText
   const duration = shouldScroll ? Math.max(4, scrollDistance / speed) : 0
 
   return (
-    <div ref={containerRef} className="relative overflow-hidden whitespace-nowrap">
-      <span ref={measureRef} aria-hidden={shouldScroll} className={`inline-block ${className} ${shouldScroll ? 'invisible' : ''}`}>{text}</span>
+    <div ref={containerRef} className="relative overflow-hidden whitespace-nowrap leading-none">
+      <span ref={measureRef} aria-hidden={shouldScroll} className={`block w-max ${className} ${shouldScroll ? 'invisible' : ''}`}>{text}</span>
 
       {shouldScroll && (
         <div className="pointer-events-none absolute inset-y-0 left-0 flex w-max items-center will-change-transform" style={{ animation: `cw-marquee-train ${duration}s linear infinite`, ['--cw-train-dist' as string]: `-${scrollDistance}px` }}>
@@ -124,7 +125,7 @@ export default function MusicPlayer() {
   const currentVolume = isMuted ? 0 : volume
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex w-[calc(100vw-2.5rem)] justify-center md:bottom-6 md:right-6 md:w-auto md:justify-end">
+    <div className="fixed bottom-5 right-5 z-50 flex w-fit max-w-[calc(100vw-2.5rem)] justify-end md:bottom-6 md:right-6 md:justify-end">
       <style jsx>{`
         @keyframes cw-marquee-train {
           0% {
@@ -157,7 +158,8 @@ export default function MusicPlayer() {
       )}
 
       {/* Fixed size music player */}
-      <div className={`relative ml-auto flex h-14.5 items-center overflow-hidden rounded-full border border-yellow-300/35 bg-linear-to-br from-red-900/95 via-red-950/95 to-green-950/95 shadow-[0_0_25px_rgba(234,179,8,0.18)] backdrop-blur-xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-yellow-200/60 hover:shadow-[0_0_30px_rgba(234,179,8,0.25)] ${isCompact ? 'w-14.5' : 'w-72.5'}`}>
+      <FestivalTrim />
+      <div className={`festival-player relative ml-auto flex h-14 items-center overflow-hidden border transition-[width,border-radius] duration-300 ${isCompact ? 'w-14 rounded-full' : 'w-72 max-w-full rounded-2xl'}`}>
 
         {/* Normal player */}
         <div className={`flex h-full w-full items-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showVolume ? 'pointer-events-none -translate-x-12 opacity-0' : 'translate-x-0 opacity-100'} ${isCompact ? 'justify-center px-0' : 'gap-2.5 px-2'}`} aria-hidden={showVolume}>
@@ -173,9 +175,9 @@ export default function MusicPlayer() {
           </button>
 
           {/* Song information */}
-          <div className={`min-w-0 overflow-hidden whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isCompact ? 'pointer-events-none max-w-0 flex-none opacity-0' : 'max-w-41.25 flex-1 opacity-100'}`}>
-            <MarqueeText text={song.title} className="text-xs font-bold text-yellow-100" speed={28} gap={24} />
-            <MarqueeText text={song.artist} className="text-[10px] text-red-100/60" speed={24} gap={20} />
+          <div className={`flex min-w-0 flex-col gap-px overflow-hidden whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isCompact ? 'pointer-events-none max-w-0 flex-none opacity-0' : 'max-w-41.25 flex-1 opacity-100'}`}>
+            <MarqueeText text={song.title} className="text-[13px] leading-4 font-semibold text-yellow-50" speed={28} gap={24} />
+            <MarqueeText text={song.artist} className="text-[11px] leading-[14px] text-red-100/80" speed={24} gap={20} />
           </div>
 
           {/* Play / Pause */}
