@@ -2,7 +2,7 @@
 
 // components/tree-detail/TreeImageExportModal.tsx
 // Modal xuất hình ảnh cây thông Giáng Sinh dạng PNG / JPG tinh tế, gọn gàng, đậm chất thiệp Giáng Sinh
-import { useState, useRef, useMemo } from 'react'
+import { useLayoutEffect, useState, useRef, useMemo } from 'react'
 import { toPng, toJpeg } from 'html-to-image'
 import { X, Download, Sparkles, Check, Loader2, Image, Camera, Snowflake } from 'lucide-react'
 import ChristmasTreeScene from './ChristmasTreeScene'
@@ -45,6 +45,25 @@ export default function TreeImageExportModal({
     return Array.from(names)
   }, [visibleGifts])
 
+  const previewRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const frame = previewRef.current
+    const card = cardRef.current
+    if (!isOpen || !frame || !card) return
+
+    // Scale only the preview. The downloaded image uses the full card dimensions.
+    const fit = () => {
+      const scale = Math.min(1, frame.clientWidth / card.offsetWidth, frame.clientHeight / card.offsetHeight)
+      card.style.transform = `scale(${scale})`
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(frame)
+    observer.observe(card)
+    return () => observer.disconnect()
+  }, [isOpen])
+
   if (!isOpen) return null
 
   const handleDownload = async () => {
@@ -54,7 +73,8 @@ export default function TreeImageExportModal({
 
     try {
       // Đợi render font/image ổn định
-      await new Promise((r) => setTimeout(r, 150))
+      await document.fonts.ready
+      if (!cardRef.current) return
 
       const node = cardRef.current
       const width = node.offsetWidth
@@ -111,11 +131,11 @@ export default function TreeImageExportModal({
       aria-modal="true"
     >
       <div
-        className="relative my-auto w-full max-w-lg overflow-hidden rounded-3xl border-2 border-yellow-400/50 bg-[#160608] text-white shadow-[0_0_80px_rgba(0,0,0,0.9)]"
+        className="relative flex h-[min(94dvh,55rem)] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-2 border-yellow-400/50 bg-[#160608] text-white shadow-[0_0_80px_rgba(0,0,0,0.9)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header bar */}
-        <div className="flex items-center justify-between border-b border-yellow-400/15 px-5 py-3.5 bg-black/30">
+        <div className="flex items-center justify-between border-b border-yellow-400/15 px-3 py-2 bg-black/30">
           <div className="flex items-center gap-2">
             <Camera className="h-5 w-5 text-yellow-300" />
             <h3 className="font-serif text-base sm:text-lg font-bold text-yellow-200">
@@ -133,7 +153,7 @@ export default function TreeImageExportModal({
         </div>
 
         {/* Modal Body */}
-        <div className="p-4 sm:p-5 space-y-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-2 px-3 py-2">
           {/* Format selector pills */}
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="text-white/60 font-medium">Định dạng ảnh:</span>
@@ -164,10 +184,10 @@ export default function TreeImageExportModal({
           </div>
 
           {/* THE CARD TO EXPORT (Render preview + export target) */}
-          <div className="flex justify-center overflow-x-auto p-1">
+          <div ref={previewRef} className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden">
             <div
               ref={cardRef}
-              className="relative box-border w-100 max-w-full overflow-hidden rounded-2xl border-2 border-yellow-400/50 bg-linear-to-b from-[#1c0609] via-[#0d1612] to-[#06100b] p-4 text-center select-none shadow-[0_0_30px_rgba(234,179,8,0.15)]"
+              className={`relative box-border w-100 shrink-0 overflow-hidden rounded-2xl border-2 border-yellow-400/50 bg-linear-to-b ${themeConfig.previewGradient} p-4 text-center select-none shadow-[0_0_30px_rgba(234,179,8,0.15)]`}
             >
               {/* Decorative Frame */}
               <div className="pointer-events-none absolute inset-2 rounded-xl border border-yellow-400/35" />
@@ -239,7 +259,7 @@ export default function TreeImageExportModal({
         </div>
 
         {/* Modal Actions */}
-        <div className="border-t border-white/10 bg-black/40 px-5 py-3.5 flex items-center justify-between gap-3">
+        <div className="border-t border-white/10 bg-black/40 px-3 py-2 flex items-center justify-between gap-3">
           <p className="text-[11px] text-white/50">
             {exportSuccess ? (
               <span className="inline-flex items-center gap-1 text-green-300 font-semibold">
@@ -254,7 +274,7 @@ export default function TreeImageExportModal({
             type="button"
             onClick={handleDownload}
             disabled={isExporting}
-            className="inline-flex items-center gap-2 rounded-full border border-yellow-400/50 bg-linear-to-r from-yellow-500 to-amber-400 px-5 py-2 text-xs sm:text-sm font-bold text-red-950 shadow-md transition hover:scale-105 hover:from-yellow-400 hover:to-yellow-300 disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-yellow-400/50 bg-linear-to-r from-yellow-500 to-amber-400 px-5 py-2 text-xs sm:text-sm font-bold text-red-950 shadow-md transition hover:scale-105 hover:from-yellow-400 hover:to-yellow-300 disabled:opacity-50"
           >
             {isExporting ? (
               <>

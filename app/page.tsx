@@ -1,5 +1,8 @@
 'use client'
 
+import FestivalTrim from '@/components/FestivalTrim'
+import { Minimize2, Maximize2 } from 'lucide-react'
+import HeaderBrand from '@/components/HeaderBrand'
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -24,6 +27,7 @@ type UserInfo = {
 
 export default function Home() {
   const [user, setUser] = useState<UserInfo | null>(null)
+  const [simpleView, setSimpleView] = useState(false)
   const [showPopup, setShowPopup] = useState(false)
   const [isDecember, setIsDecember] = useState(false)
   const [isChristmasArrived, setIsChristmasArrived] = useState(false)
@@ -124,17 +128,25 @@ export default function Home() {
       <ChristmasAtmosphere isChristmasSeason={isChristmasArrived} />
 
       {/* NAVBAR */}
-      <header className="fixed left-0 top-0 z-50 w-full border-b border-yellow-400/20 bg-red-950/40 px-3 py-2 shadow-lg backdrop-blur-xl transition-all sm:px-4 sm:py-2.5 md:px-8 md:py-3">
-        <nav className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 sm:gap-3">
+      <header className="fixed left-0 top-0 z-50 festival-gutter w-full border-b border-yellow-400/20 bg-red-950/40 py-2 shadow-lg backdrop-blur-xl transition-all sm:py-2.5 md:py-3">
+        <nav className="mx-auto flex w-full items-center justify-between gap-2 sm:gap-3">
           {/* LOGO */}
-          <Link href="/" className="group flex shrink-0 items-center gap-1.5 font-serif text-lg font-bold text-yellow-400 drop-shadow-md transition hover:scale-105 hover:text-yellow-200 sm:gap-2 sm:text-xl md:text-2xl">
-            <Snowflake className="h-6 w-6 shrink-0 animate-spin text-yellow-300 md:h-7 md:w-7" style={{ animationDuration: '10s' }} />
-            <span className="hidden sm:inline">Christmas Wishes</span>
-          </Link>
+          <HeaderBrand />
 
           {/* USER INFO & BALANCE (COMPACT & SLEEK) */}
           {user ? (
-            <div className="flex items-center gap-1 rounded-full border border-yellow-400/30 bg-black/40 py-0.5 pl-1 pr-1.5 shadow-xl backdrop-blur-md sm:gap-2 sm:py-1 sm:pl-1.5 sm:pr-2">
+            <div className="flex items-center gap-1 festival-account rounded-xl border border-yellow-400/30 bg-black/40 py-0.5 pl-1 pr-1.5 shadow-xl backdrop-blur-md sm:gap-2 sm:py-1 sm:pl-1.5 sm:pr-2">
+              <button
+                type="button"
+                className="inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg text-xs text-yellow-200 hover:bg-yellow-300/15 lg:px-2"
+                aria-pressed={simpleView}
+                aria-label="Giao diện đơn giản"
+                title={simpleView ? 'Hiện lại các hoạt động' : 'Chỉ xem đếm ngược'}
+                onClick={() => setSimpleView(value => !value)}
+              >
+                {simpleView ? <Maximize2 size={16} /> : <Minimize2 size={16} />}
+                <span className="hidden lg:inline">{simpleView ? 'Hiện hoạt động' : 'Chỉ đếm ngược'}</span>
+              </button>
               {/* 1. AVATAR + TÊN (BẤM VÀO ĐỂ VÀO PROFILE) */}
               <Link href="/profile" title="Cài đặt tài khoản" className="group flex items-center gap-1.5 rounded-full px-1 py-0.5 transition hover:bg-yellow-400/10 sm:gap-2 sm:px-1.5">
                 {avatarUrl ? (
@@ -169,10 +181,10 @@ export default function Home() {
       </header>
 
       {/* MAIN CONTENT */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl grow flex-col justify-center px-4 pb-6 pt-20 md:px-6 md:pb-8 md:pt-24">
+      <div className="relative z-10 mx-auto flex w-full festival-gutter grow flex-col justify-center pb-6 pt-20 md:pb-8 md:pt-24">
         <div className="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-6">
           {/* LEFT: TREE MANAGEMENT / DECEMBER ANNOUNCEMENT (3D FLIP CARD) */}
-          {user && (
+          {user && !simpleView && (
             <section className="order-2 flex w-full flex-col items-center justify-center lg:col-span-3 lg:order-1">
               <ChristmasTreeFlipCard
                 isDecember={isDecember}
@@ -221,7 +233,7 @@ export default function Home() {
           </section>
 
           {/* RIGHT: TREE & GIFT ACTIONS */}
-          {user && (
+          {user && !simpleView && (
             <section className="order-3 flex w-full flex-col gap-3 lg:col-span-3 lg:col-start-10 lg:order-3 transition-all duration-300">
               {!isDecember && (
                 <div className="text-center grayscale opacity-60">
@@ -237,11 +249,12 @@ export default function Home() {
                   }`}
               >
                 <div
-                  className={`flex items-center gap-3 rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md transition duration-300 ${isDecember
+                  className={`relative flex items-center gap-3 rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md transition duration-300 ${isDecember
                     ? 'border-2 border-green-400/40 bg-linear-to-r from-green-900/90 to-green-950/90 hover:-translate-y-1 hover:border-green-300 hover:shadow-[0_10px_30px_rgba(34,197,94,0.15)]'
                     : 'border border-white/10 bg-black/40 hover:border-white/20'
                     }`}
                 >
+                      <FestivalTrim />
                   <div
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-green-300/20 bg-green-400/10 text-green-300 transition-all duration-300 ${isDecember
                       ? 'group-hover:scale-110'
@@ -252,12 +265,12 @@ export default function Home() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h2
-                      className={`font-serif text-lg font-bold transition-colors ${isDecember ? 'text-green-300' : 'text-white/70'
+                      className={`font-serif text-lg font-semibold leading-snug transition-colors ${isDecember ? 'text-green-300' : 'text-white/70'
                         }`}
                     >
                       Cây của tôi
                     </h2>
-                    <p className="mt-0.5 text-xs leading-relaxed text-white/50">Cây quà và kỷ niệm mỗi mùa</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-white/75">Cây quà và kỷ niệm mỗi mùa</p>
                   </div>
                   <span
                     className={`text-lg transition group-hover:translate-x-1 ${isDecember ? 'text-green-300' : 'text-white/40'
@@ -274,11 +287,12 @@ export default function Home() {
                   }`}
               >
                 <div
-                  className={`flex items-center gap-3 rounded-2xl p-3.5 shadow-lg backdrop-blur-md transition duration-300 ${isDecember
+                  className={`relative flex items-center gap-3 rounded-2xl p-3.5 shadow-lg backdrop-blur-md transition duration-300 ${isDecember
                     ? 'border border-sky-200/20 bg-linear-to-r from-slate-900/90 to-slate-800/90 hover:-translate-y-0.5 hover:border-sky-200/50 hover:shadow-[0_8px_24px_rgba(125,211,252,0.08)]'
                     : 'border border-white/10 bg-black/40 hover:border-white/20'
                     }`}
                 >
+                      <FestivalTrim />
                   <div
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-200/15 bg-sky-300/10 text-sky-200 transition-all duration-300 ${isDecember
                       ? 'group-hover:scale-110'
@@ -289,12 +303,12 @@ export default function Home() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h2
-                      className={`font-serif text-base font-bold transition-colors ${isDecember ? 'text-sky-200' : 'text-white/70'
+                      className={`font-serif text-lg font-semibold leading-snug transition-colors ${isDecember ? 'text-sky-200' : 'text-white/70'
                         }`}
                     >
                       Săn Bông Tuyết
                     </h2>
-                    <p className="mt-0.5 text-xs leading-relaxed text-white/50">Vui chơi cùng mùa tuyết trắng</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-white/75">Vui chơi cùng mùa tuyết trắng</p>
                   </div>
                   <span
                     className={`text-sm transition group-hover:translate-x-1 ${isDecember ? 'text-sky-200' : 'text-white/40'
@@ -311,11 +325,12 @@ export default function Home() {
                   }`}
               >
                 <div
-                  className={`relative overflow-hidden rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md transition duration-300 ${isDecember
+                  className={`relative rounded-2xl p-3.5 sm:p-4 shadow-xl backdrop-blur-md transition duration-300 ${isDecember
                     ? 'border border-yellow-400/30 bg-linear-to-br from-red-900/95 via-red-950/95 to-red-950 hover:-translate-y-1 hover:border-yellow-400/60 hover:shadow-[0_10px_30px_rgba(234,179,8,0.12)]'
                     : 'border border-white/10 bg-black/40 hover:border-white/20'
                     }`}
                 >
+                      <FestivalTrim />
                   <div
                     className={`pointer-events-none absolute -right-3 -top-4 text-6xl opacity-10 transition group-hover:rotate-12 ${isDecember ? '' : 'grayscale group-hover:grayscale-0'
                       }`}
@@ -333,12 +348,12 @@ export default function Home() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <h2
-                        className={`font-serif text-lg font-bold transition-colors ${isDecember ? 'text-yellow-300' : 'text-white/70'
+                        className={`font-serif text-lg font-semibold leading-snug transition-colors ${isDecember ? 'text-yellow-300' : 'text-white/70'
                           }`}
                       >
                         Mini Games
                       </h2>
-                      <p className="mt-0.5 text-xs leading-relaxed text-white/50">Cùng chơi, cùng đón mùa đông</p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-white/75">Cùng chơi, cùng đón mùa đông</p>
                       <p
                         className={`mt-2.5 text-xs font-bold transition ${isDecember ? 'text-yellow-200 group-hover:text-yellow-100' : 'text-white/60 group-hover:text-white/80'
                           }`}

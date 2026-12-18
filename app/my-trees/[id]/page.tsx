@@ -1,5 +1,6 @@
 'use client'
 
+import HeaderBrand from '@/components/HeaderBrand'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -379,15 +380,9 @@ export default function TreeDetailPage() {
             </div>
 
             {/* HEADER - Đồng bộ với các trang khác */}
-            <header className="fixed left-0 top-0 z-50 w-full border-b border-yellow-400/20 bg-red-950/40 px-3 py-2 shadow-lg backdrop-blur-xl transition-all sm:px-4 sm:py-2.5 md:px-8 md:py-3">
-                <nav className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 sm:gap-3">
-                    <Link
-                        href="/"
-                        className="group flex min-w-0 shrink-0 items-center gap-1.5 font-serif text-lg font-bold text-yellow-400 drop-shadow-md transition hover:scale-105 hover:text-yellow-200 sm:gap-2 sm:text-xl md:text-2xl"
-                    >
-                        <Snowflake className="h-6 w-6 shrink-0 animate-spin text-yellow-300 md:h-7 md:w-7" style={{ animationDuration: '10s' }} />
-                        <span className="hidden sm:inline">Christmas Wishes</span>
-                    </Link>
+            <header className="fixed left-0 top-0 z-50 festival-gutter w-full border-b border-yellow-400/20 bg-red-950/40 py-2 shadow-lg backdrop-blur-xl transition-all sm:py-2.5 md:py-3">
+                <nav className="mx-auto flex w-full items-center justify-between gap-2 sm:gap-3">
+                    <HeaderBrand />
 
                     <div className="flex items-center gap-1 rounded-full border border-yellow-400/30 bg-black/40 py-0.5 pl-1 pr-1.5 shadow-xl backdrop-blur-md sm:gap-1.5 sm:py-1 sm:pl-1.5 sm:pr-2">
                         <Link
@@ -544,7 +539,7 @@ export default function TreeDetailPage() {
                     {/* Thân thẻ: desktop 2 cột (cây | bảng thông tin), mobile xếp dọc */}
                     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem]">
                         {/* CÂY THÔNG — tâm điểm */}
-                        <div className="flex flex-col items-center justify-center px-3 py-3 sm:px-6 lg:py-2">
+                        <div className={`flex flex-col items-center justify-center px-3 py-3 sm:px-6 lg:py-2 bg-linear-to-b ${themeConfig.previewGradient}`}>
                             <ChristmasTreeScene
                                 theme={currentTheme}
                                 tree={tree}

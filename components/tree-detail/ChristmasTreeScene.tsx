@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, type CSSProperties } from 'react'
+import { useId, useMemo, type CSSProperties } from 'react'
 import TreeDecoration from '@/components/tree-detail/TreeDecoration'
 import {
     TREE_DECORATION_CATALOG,
@@ -43,6 +43,19 @@ const FAIRY_LIGHTS = [
     { x: 74, y: 71, color: 'ice', delay: 1.2 },
 ]
 
+function WrappedPresent({ x, y, size, color }: { x: number; y: number; size: number; color: string }) {
+    return (
+        <g aria-hidden="true" transform={`translate(${x} ${y}) scale(${size})`}>
+            <ellipse cy="1" rx="29" ry="5" fill="#243451" opacity=".26" />
+            <rect x="-23" y="-37" width="46" height="37" rx="3" fill={color} />
+            <path d="M-23 -34H23V-26L-23 -29Z" fill="#290414" opacity=".28" />
+            <rect x="-26" y="-41" width="52" height="10" rx="2" fill={color} stroke="#ffffff55" />
+            <path d="M-4 -41H4V0H-4Z" fill="#ffdb7b" />
+            <path d="M0 -41C-29 -44 -12 -63 0 -41C12 -63 29 -44 0 -41Z" stroke="#ffdf7d" strokeWidth="4" />
+        </g>
+    )
+}
+
 export default function ChristmasTreeScene({
     theme = 'classic',
     tree,
@@ -52,6 +65,8 @@ export default function ChristmasTreeScene({
     onGiftClick,
     onSelectGift,
 }: ChristmasTreeSceneProps) {
+    const prefix = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+    const paint = (id: string) => `url(#${prefix}-${id})`
     const activeTheme = (tree?.theme || theme || 'classic') as TreeTheme
     const themeConfig = getThemeConfig(activeTheme)
     const handleSelect = onGiftSelect || onGiftClick || onSelectGift
@@ -92,16 +107,16 @@ export default function ChristmasTreeScene({
             className="relative mx-auto w-full max-w-125 select-none py-2 lg:max-w-[clamp(20rem,calc((100dvh-15rem)/1.35),31.25rem)]"
             aria-label={`Cây thông ${themeConfig.name}`}
         >
-            {/* Aurora Background Veil (Aurora Theme only) */}
-            {isAurora && (
-                <div
-                    className="absolute inset-0 z-0 pointer-events-none rounded-3xl opacity-40 blur-2xl"
-                    style={{
-                        background: 'radial-gradient(ellipse at 50% 20%, rgba(192, 132, 252, 0.45), rgba(45, 212, 191, 0.25) 50%, transparent 75%)',
-                        animation: 'cw-aurora-drift 8s ease-in-out infinite alternate',
-                    }}
-                />
-            )}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0"
+                style={{
+                    background: isAurora
+                        ? 'radial-gradient(ellipse at 37% 39%, #41e7be70, transparent 56%), radial-gradient(ellipse at 68% 46%, #c084fc99, transparent 60%)'
+                        : isWinter
+                            ? 'radial-gradient(ellipse, #b9edffb0, #38bdf855 48%, transparent 71%)'
+                            : 'radial-gradient(ellipse, #faf08599, #10b98166 46%, transparent 71%)',
+                    animation: isAurora ? 'cw-aurora-drift 8s ease-in-out infinite alternate' : undefined,
+                }}
+            />
 
             {/* Tree Vector Stage */}
             <div className="relative z-10 w-full" style={{ paddingBottom: '135%' }}>
@@ -114,71 +129,71 @@ export default function ChristmasTreeScene({
                 >
                     <defs>
                         {/* CLASSIC PINE GRADIENTS */}
-                        <linearGradient id="classic-tier-1" x1="220" y1="70" x2="220" y2="180" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-classic-tier-1`} x1="220" y1="70" x2="220" y2="180" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#1e8555" />
                             <stop offset="100%" stopColor="#0a4025" />
                         </linearGradient>
-                        <linearGradient id="classic-tier-2" x1="220" y1="150" x2="220" y2="280" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-classic-tier-2`} x1="220" y1="150" x2="220" y2="280" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#177548" />
                             <stop offset="100%" stopColor="#08381f" />
                         </linearGradient>
-                        <linearGradient id="classic-tier-3" x1="220" y1="240" x2="220" y2="390" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-classic-tier-3`} x1="220" y1="240" x2="220" y2="390" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#13643c" />
                             <stop offset="100%" stopColor="#06301a" />
                         </linearGradient>
-                        <linearGradient id="classic-tier-4" x1="220" y1="340" x2="220" y2="500" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-classic-tier-4`} x1="220" y1="340" x2="220" y2="500" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#0e5230" />
                             <stop offset="100%" stopColor="#042413" />
                         </linearGradient>
 
                         {/* WINTER FROST PINE GRADIENTS */}
-                        <linearGradient id="winter-tier-1" x1="220" y1="70" x2="220" y2="180" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-winter-tier-1`} x1="220" y1="70" x2="220" y2="180" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#2c729e" />
                             <stop offset="100%" stopColor="#0f3750" />
                         </linearGradient>
-                        <linearGradient id="winter-tier-2" x1="220" y1="150" x2="220" y2="280" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-winter-tier-2`} x1="220" y1="150" x2="220" y2="280" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#226087" />
                             <stop offset="100%" stopColor="#0c2d42" />
                         </linearGradient>
-                        <linearGradient id="winter-tier-3" x1="220" y1="240" x2="220" y2="390" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-winter-tier-3`} x1="220" y1="240" x2="220" y2="390" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#1b4f70" />
                             <stop offset="100%" stopColor="#092435" />
                         </linearGradient>
-                        <linearGradient id="winter-tier-4" x1="220" y1="340" x2="220" y2="500" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-winter-tier-4`} x1="220" y1="340" x2="220" y2="500" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#143e59" />
                             <stop offset="100%" stopColor="#061a26" />
                         </linearGradient>
 
                         {/* AURORA PINE GRADIENTS */}
-                        <linearGradient id="aurora-tier-1" x1="220" y1="70" x2="220" y2="180" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-aurora-tier-1`} x1="220" y1="70" x2="220" y2="180" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#2dd4bf" />
                             <stop offset="50%" stopColor="#146a62" />
                             <stop offset="100%" stopColor="#191036" />
                         </linearGradient>
-                        <linearGradient id="aurora-tier-2" x1="220" y1="150" x2="220" y2="280" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-aurora-tier-2`} x1="220" y1="150" x2="220" y2="280" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#209888" />
                             <stop offset="60%" stopColor="#104e49" />
                             <stop offset="100%" stopColor="#130c29" />
                         </linearGradient>
-                        <linearGradient id="aurora-tier-3" x1="220" y1="240" x2="220" y2="390" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-aurora-tier-3`} x1="220" y1="240" x2="220" y2="390" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#17786c" />
                             <stop offset="65%" stopColor="#0c3d39" />
                             <stop offset="100%" stopColor="#0e081f" />
                         </linearGradient>
-                        <linearGradient id="aurora-tier-4" x1="220" y1="340" x2="220" y2="500" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-aurora-tier-4`} x1="220" y1="340" x2="220" y2="500" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#125950" />
                             <stop offset="70%" stopColor="#072a27" />
                             <stop offset="100%" stopColor="#080414" />
                         </linearGradient>
 
                         {/* TRUNK & SNOW GRADIENTS */}
-                        <linearGradient id="trunk-grad" x1="195" y1="460" x2="245" y2="460" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-trunk-grad`} x1="195" y1="460" x2="245" y2="460" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#2d170f" />
                             <stop offset="30%" stopColor="#5d321d" />
                             <stop offset="65%" stopColor="#7a4427" />
                             <stop offset="100%" stopColor="#22110a" />
                         </linearGradient>
-                        <linearGradient id="snow-ground-grad" x1="220" y1="490" x2="220" y2="570" gradientUnits="userSpaceOnUse">
+                        <linearGradient id={`${prefix}-snow-ground-grad`} x1="220" y1="490" x2="220" y2="570" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
                             <stop offset="40%" stopColor="#e0f2fe" stopOpacity="0.8" />
                             <stop offset="100%" stopColor="#bae6fd" stopOpacity="0.3" />
@@ -186,36 +201,36 @@ export default function ChristmasTreeScene({
                     </defs>
 
                     {/* Wooden Tree Trunk */}
-                    <rect x="198" y="470" width="44" height="60" rx="6" fill="url(#trunk-grad)" />
+                    <rect x="198" y="470" width="44" height="60" rx="6" fill={paint('trunk-grad')} />
 
                     {/* Bottom Snow Ground Mound */}
                     <path
                         d="M 25 530 Q 220 480 415 530 C 425 550, 410 565, 380 568 Q 220 575 60 568 C 30 565, 15 550, 25 530 Z"
-                        fill="url(#snow-ground-grad)"
+                        fill={paint('snow-ground-grad')}
                     />
 
                     {/* PINE TIER 4 (Bottom - Widest) */}
                     <path
                         d="M 220 340 C 195 365, 140 395, 45 448 C 65 453, 85 450, 105 443 C 95 460, 78 472, 68 479 C 115 471, 150 460, 175 448 C 166 466, 150 478, 144 485 C 190 475, 215 465, 220 462 C 225 465, 250 475, 296 485 C 290 478, 274 466, 265 448 C 290 460, 325 471, 372 479 C 362 472, 345 460, 335 443 C 355 450, 375 453, 395 448 C 300 395, 245 365, 220 340 Z"
-                        fill={isWinter ? 'url(#winter-tier-4)' : isAurora ? 'url(#aurora-tier-4)' : 'url(#classic-tier-4)'}
+                        fill={isWinter ? paint('winter-tier-4') : isAurora ? paint('aurora-tier-4') : paint('classic-tier-4')}
                     />
 
                     {/* PINE TIER 3 (Middle-Lower) */}
                     <path
                         d="M 220 245 C 198 270, 155 298, 75 345 C 95 350, 115 347, 132 340 C 122 355, 108 366, 98 372 C 142 365, 172 355, 192 345 C 185 361, 172 371, 166 377 C 205 368, 218 360, 220 358 C 222 360, 235 368, 274 377 C 268 371, 255 361, 248 345 C 268 355, 298 365, 342 372 C 332 366, 318 355, 308 340 C 325 347, 345 350, 365 345 C 285 298, 242 270, 220 245 Z"
-                        fill={isWinter ? 'url(#winter-tier-3)' : isAurora ? 'url(#aurora-tier-3)' : 'url(#classic-tier-3)'}
+                        fill={isWinter ? paint('winter-tier-3') : isAurora ? paint('aurora-tier-3') : paint('classic-tier-3')}
                     />
 
                     {/* PINE TIER 2 (Middle-Upper) */}
                     <path
                         d="M 220 155 C 202 178, 170 205, 108 245 C 125 249, 142 246, 156 240 C 148 253, 137 262, 128 267 C 166 261, 190 252, 206 244 C 200 257, 190 265, 185 270 C 215 262, 219 257, 220 255 C 221 257, 225 262, 255 270 C 250 265, 240 257, 234 244 C 250 252, 274 261, 312 267 C 303 262, 292 253, 284 240 C 298 246, 315 249, 332 245 C 270 205, 238 178, 220 155 Z"
-                        fill={isWinter ? 'url(#winter-tier-2)' : isAurora ? 'url(#aurora-tier-2)' : 'url(#classic-tier-2)'}
+                        fill={isWinter ? paint('winter-tier-2') : isAurora ? paint('aurora-tier-2') : paint('classic-tier-2')}
                     />
 
                     {/* PINE TIER 1 (Top Tier) */}
                     <path
                         d="M 220 72 C 208 92, 182 120, 138 155 C 152 158, 166 156, 178 151 C 171 161, 162 168, 154 172 C 185 167, 204 160, 216 154 C 212 163, 204 170, 200 174 C 218 168, 219 165, 220 163 C 221 165, 222 168, 240 174 C 236 170, 228 163, 224 154 C 236 160, 255 167, 286 172 C 278 168, 269 161, 262 151 C 274 156, 288 158, 302 155 C 258 120, 232 92, 220 72 Z"
-                        fill={isWinter ? 'url(#winter-tier-1)' : isAurora ? 'url(#aurora-tier-1)' : 'url(#classic-tier-1)'}
+                        fill={isWinter ? paint('winter-tier-1') : isAurora ? paint('aurora-tier-1') : paint('classic-tier-1')}
                     />
 
                     {/* Snow Dips on Tier Edges (Winter & Classic) */}
@@ -255,7 +270,7 @@ export default function ChristmasTreeScene({
                             <g>
                                 <path
                                     d="M 0 -24 L 5.5 -7.5 L 22 -7.5 L 8.5 2.5 L 14 18.5 L 0 8.5 L -14 18.5 L -8.5 2.5 L -22 -7.5 L -5.5 -7.5 Z"
-                                    fill={isAurora ? 'url(#aurora-star-grad)' : 'url(#gold-star-grad)'}
+                                    fill={isAurora ? paint('aurora-star-grad') : paint('gold-star-grad')}
                                     stroke="#fef08a"
                                     strokeWidth="0.8"
                                 />
@@ -264,15 +279,20 @@ export default function ChristmasTreeScene({
                         )}
                     </g>
 
+                    <WrappedPresent x={69} y={543} size={1} color="#b82341" />
+                    <WrappedPresent x={103} y={553} size={0.67} color="#208377" />
+                    <WrappedPresent x={359} y={542} size={1.1} color="#9b315c" />
+                    <WrappedPresent x={321} y={553} size={0.73} color="#3166a1" />
+
                     {/* Star Gradient Defs */}
                     <defs>
-                        <radialGradient id="gold-star-grad" cx="45%" cy="40%">
+                        <radialGradient id={`${prefix}-gold-star-grad`} cx="45%" cy="40%">
                             <stop offset="0%" stopColor="#ffffff" />
                             <stop offset="35%" stopColor="#fef08a" />
                             <stop offset="70%" stopColor="#facc15" />
                             <stop offset="100%" stopColor="#d97706" />
                         </radialGradient>
-                        <radialGradient id="aurora-star-grad" cx="45%" cy="40%">
+                        <radialGradient id={`${prefix}-aurora-star-grad`} cx="45%" cy="40%">
                             <stop offset="0%" stopColor="#ffffff" />
                             <stop offset="40%" stopColor="#e9d5ff" />
                             <stop offset="75%" stopColor="#c084fc" />
