@@ -33,6 +33,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Christmas Wishes",
+  icons: { icon: "/icon.ico" },
   description: "Gửi những lời chúc Giáng Sinh ấm áp đến người thân yêu.",
 };
 

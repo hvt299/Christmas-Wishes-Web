@@ -241,25 +241,8 @@ export default function EditTreeModal({
                         {/* CỘT PREVIEW CÂY THÔNG (lg:col-span-5) */}
                         <div className="flex flex-col items-center lg:col-span-5">
                             <div
-                                className={`relative w-full overflow-hidden rounded-2xl border border-amber-200/20 p-4 shadow-inner transition-colors duration-500 ${
-                                    theme === 'winter'
-                                        ? 'bg-linear-to-b from-[#091b2e] via-[#0d2a45] to-[#061424]'
-                                        : theme === 'aurora'
-                                        ? 'bg-linear-to-b from-[#180a2b] via-[#0e2738] to-[#070e1f]'
-                                        : 'bg-linear-to-b from-[#0a271a] via-[#072015] to-[#04110b]'
-                                }`}
+                                className={`relative w-full overflow-hidden rounded-2xl border border-amber-200/20 p-4 shadow-inner transition-colors duration-500 bg-linear-to-b ${getThemeConfig(theme).previewGradient}`}
                             >
-                                {/* Background Ambient Glow */}
-                                <div
-                                    className={`pointer-events-none absolute inset-0 opacity-40 blur-2xl transition-all duration-700 ${
-                                        theme === 'winter'
-                                            ? 'bg-sky-400/25'
-                                            : theme === 'aurora'
-                                            ? 'bg-linear-to-tr from-purple-500/25 via-teal-400/20 to-pink-500/20'
-                                            : 'bg-emerald-500/25'
-                                    }`}
-                                />
-
                                 {/* Preview Card Header */}
                                 <div className="relative z-10 mb-2 flex items-center justify-between border-b border-white/10 pb-2.5">
                                     <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-200/90">

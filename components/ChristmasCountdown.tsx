@@ -60,11 +60,11 @@ export default function ChristmasCountdown() {
 
       <div className="flex w-full justify-center gap-2 sm:gap-3 md:gap-4">
         {countdownItems.map(({ label, value }) => (
-          <div key={label} className="group min-w-0 flex-1 max-w-20 rounded-xl border border-yellow-300/25 bg-linear-to-b from-red-900/75 to-red-950/85 p-2.5 text-center shadow-[0_4px_15px_rgba(0,0,0,0.15)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-yellow-300/50 hover:shadow-[0_6px_20px_rgba(234,179,8,0.12)] sm:max-w-22 sm:p-3">
+          <div key={label} className="group min-w-0 flex-1 max-w-20 rounded-xl sm:rounded-2xl border border-yellow-300/25 bg-linear-to-b from-red-900/75 to-red-950/85 p-2.5 text-center shadow-[0_4px_15px_rgba(0,0,0,0.15)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-yellow-300/50 hover:shadow-[0_6px_20px_rgba(234,179,8,0.12)] sm:max-w-22 sm:p-3">
             <div className="font-mono text-2xl font-bold tabular-nums text-yellow-50 drop-shadow-sm sm:text-3xl">
               {value.toString().padStart(2, '0')}
             </div>
-            <div className="mt-1 text-[10px] font-semibold tracking-wide text-yellow-200/75 sm:text-xs">{label}</div>
+            <div className="mt-1 text-xs font-medium tracking-wide text-yellow-200/75 sm:text-xs">{label}</div>
           </div>
         ))}
       </div>

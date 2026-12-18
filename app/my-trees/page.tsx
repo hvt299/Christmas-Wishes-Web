@@ -7,6 +7,7 @@ import { TreePine, Snowflake, Sparkles, Plus, Calendar, Gift, Loader2, AlertCirc
 import api from '@/lib/api'
 import { getVietnamDateParts, canCreateTree } from '@/utils/christmasHelper'
 import { getValidAuthToken, clearAuthData } from '@/utils/auth'
+import { getThemeConfig } from '@/constants/tree-decorations'
 import EditTreeModal from '@/components/tree-detail/EditTreeModal'
 import { getGiftColorClass, renderDecorationSvg } from '@/components/tree-detail/TreeDecoration'
 import { GameHeader } from '@/components/games/GameHeader'
@@ -505,6 +506,8 @@ export default function MyTreesPage() {
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                                     {sortedTrees.map(tree => {
                                         const treeId = tree._id || tree.id || ''
+                                        const theme = getThemeConfig(tree.theme)
+                                        const ThemeIcon = theme.id === 'winter' ? Snowflake : theme.id === 'aurora' ? Sparkles : TreePine
                                         const isCurrentYear = tree.year === currentYear
                                         const isActive = tree.status !== 'INACTIVE'
 
@@ -516,11 +519,11 @@ export default function MyTreesPage() {
                                                     <Snowflake className="pointer-events-none absolute right-4 top-4 h-7 w-7 text-yellow-200 opacity-20 transition group-hover:opacity-40" />
 
                                                     <div className="mb-3 flex items-start gap-3 pr-7">
-                                                        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 shadow-inner ${tree.theme === 'winter' ? 'bg-linear-to-br from-sky-400/30 to-sky-950/70 text-sky-100' : tree.theme === 'aurora' ? 'bg-linear-to-br from-green-400/30 to-green-950/70 text-green-100' : 'bg-linear-to-br from-yellow-400/30 to-red-950/70 text-yellow-100'}`}>
-                                                            <TreePine className="h-8 w-8 transition duration-300 group-hover:scale-110" />
+                                                        <div className={`grid size-12 shrink-0 place-items-center rounded-xl border ${theme.tagClass}`}>
+                                                            <ThemeIcon aria-hidden className="size-7 transition duration-300 group-hover:scale-110" />
                                                         </div>
                                                         <div className="min-w-0 flex-1">
-                                                            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-yellow-100/50">Mùa Giáng Sinh</p>
+                                                            <p className="text-xs font-medium text-yellow-100/85">{theme.name}</p>
                                                             <h3 className="mt-1 font-serif text-2xl font-black text-yellow-200">{tree.year}</h3>
                                                         </div>
                                                         {isCurrentYear && (
