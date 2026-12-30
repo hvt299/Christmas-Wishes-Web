@@ -3,7 +3,7 @@
 import FestivalTrim from '@/components/FestivalTrim'
 import { Minimize2, Maximize2 } from 'lucide-react'
 import HeaderBrand from '@/components/HeaderBrand'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Gift, LogOut, User, Snowflake, Settings, X, Sparkles, TreePine, Gamepad2, Calendar } from 'lucide-react'
@@ -33,26 +33,27 @@ export default function Home() {
   const [isChristmasArrived, setIsChristmasArrived] = useState(false)
   const [currentYear, setCurrentYear] = useState<number | null>(null)
 
-  useEffect(() => {
+  const syncChristmasState = useCallback(() => {
+    const preview =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('preview')
+        : null
+
     try {
       const { year, month, day } = getVietnamDateParts(new Date())
-      setCurrentYear(year)
       let dec = month === 12
       let arrived = month === 12 && day >= 25
 
       // Hỗ trợ xem trước kịch bản qua query param (?preview=christmas hoặc ?preview=countdown)
-      if (typeof window !== 'undefined') {
-        const params = new URLSearchParams(window.location.search)
-        const preview = params.get('preview')
-        if (preview === 'christmas') {
-          dec = true
-          arrived = true
-        } else if (preview === 'countdown') {
-          dec = true
-          arrived = false
-        }
+      if (preview === 'christmas') {
+        dec = true
+        arrived = true
+      } else if (preview === 'countdown') {
+        dec = true
+        arrived = false
       }
 
+      setCurrentYear(year)
       setIsDecember(dec)
       setIsChristmasArrived(arrived)
     } catch {
@@ -61,9 +62,22 @@ export default function Home() {
       setIsDecember(now.getMonth() === 11)
       setIsChristmasArrived(now.getMonth() === 11 && now.getDate() >= 25)
     }
+  }, [])
+
+  useEffect(() => {
+    syncChristmasState()
+
+    const stateTimer = window.setInterval(syncChristmasState, 500)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncChristmasState()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     const userInfo = localStorage.getItem('user_info')
     const token = getValidAuthToken()
+    let popupTimer: number | undefined
 
     if (userInfo && token) {
       try {
@@ -100,10 +114,17 @@ export default function Home() {
         clearAuthData()
         setUser(null)
       }
-      const timer = window.setTimeout(() => setShowPopup(true), 1000)
-      return () => window.clearTimeout(timer)
+      popupTimer = window.setTimeout(() => setShowPopup(true), 1000)
     }
-  }, [])
+
+    return () => {
+      window.clearInterval(stateTimer)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      if (popupTimer !== undefined) {
+        window.clearTimeout(popupTimer)
+      }
+    }
+  }, [syncChristmasState])
 
   const displayName = user?.fullName || user?.username || 'Bạn'
   const avatarUrl = user?.avatar
@@ -220,7 +241,7 @@ export default function Home() {
                 </div>
 
                 <div className="mt-3 sm:mt-4 w-full max-w-md rounded-3xl border border-yellow-400/25 bg-black/25 px-3 py-4 shadow-2xl backdrop-blur-sm sm:px-4 md:py-5">
-                  <ChristmasCountdown />
+                  <ChristmasCountdown onChristmasArrived={syncChristmasState} />
                 </div>
 
                 <p className="mt-4 max-w-lg rounded-full border border-white/10 bg-black/25 px-4 py-2 text-center font-handwriting text-lg text-yellow-100 shadow-lg backdrop-blur-sm md:text-xl">
