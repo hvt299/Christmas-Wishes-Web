@@ -1,38 +1,75 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Clock, Sparkles } from 'lucide-react'
-import { checkChristmasState, ChristmasState } from '@/utils/christmasHelper'
+import { checkChristmasState, ChristmasState, getChristmasUnlockTimestamp } from '@/utils/christmasHelper'
 
-export default function ChristmasCountdown() {
+interface ChristmasCountdownProps {
+  onChristmasArrived?: () => void
+}
+
+export default function ChristmasCountdown({ onChristmasArrived }: ChristmasCountdownProps) {
   const [christmasState, setChristmasState] = useState<ChristmasState | null>(null)
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
   const [isClient, setIsClient] = useState(false)
+  const hasNotifiedRef = useRef(false)
+  const onChristmasArrivedRef = useRef(onChristmasArrived)
+
+  useEffect(() => {
+    onChristmasArrivedRef.current = onChristmasArrived
+  }, [onChristmasArrived])
 
   useEffect(() => {
     setIsClient(true)
-    setChristmasState(checkChristmasState())
 
-    const timer = setInterval(() => {
-      const currentState = checkChristmasState()
+    const updateCountdown = () => {
+      const preview =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('preview')
+          : null
+
+      const rawState = checkChristmasState()
+      const currentState: ChristmasState =
+        preview === 'countdown'
+          ? {
+              ...rawState,
+              isChristmasSeason: false,
+              targetDate: rawState.isChristmasSeason
+                ? getChristmasUnlockTimestamp(rawState.currentYear + 1)
+                : rawState.targetDate,
+            }
+          : preview === 'christmas'
+            ? { ...rawState, isChristmasSeason: true }
+            : rawState
+
       setChristmasState(currentState)
 
-      if (!currentState.isChristmasSeason) {
-        const now = new Date().getTime()
-        const diff = currentState.targetDate - now
-
-        if (diff > 0) {
-          setTimeLeft({
-            days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-            hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-            minutes: Math.floor((diff / 1000 / 60) % 60),
-            seconds: Math.floor((diff / 1000) % 60)
-          })
-        } else {
-          setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 })
+      if (currentState.isChristmasSeason) {
+        if (!hasNotifiedRef.current) {
+          hasNotifiedRef.current = true
+          onChristmasArrivedRef.current?.()
         }
+        return
       }
-    }, 1000)
+
+      hasNotifiedRef.current = false
+      const now = Date.now()
+      const diff = currentState.targetDate - now
+
+      if (diff > 0) {
+        setTimeLeft({
+          days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((diff / 1000 / 60) % 60),
+          seconds: Math.floor((diff / 1000) % 60)
+        })
+      } else {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 })
+      }
+    }
+
+    updateCountdown()
+    const timer = setInterval(updateCountdown, 500)
 
     return () => clearInterval(timer)
   }, [])
